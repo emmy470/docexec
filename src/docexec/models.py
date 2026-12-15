@@ -56,3 +56,28 @@ class BlockResult:
     stderr: str = ""
     failures: list[str] = field(default_factory=list)
     message: str = ""
+
+
+@dataclass(slots=True)
+class ReportItem:
+    """One parsed block paired with its outcome."""
+
+    block: DocBlock
+    result: BlockResult
+
+
+@dataclass(slots=True)
+class Report:
+    """All results for one CLI invocation."""
+
+    items: list[ReportItem]
+    duration_ms: int
+
+    def counts(self) -> dict[str, int]:
+        counts = {"pass": 0, "fail": 0, "skip": 0, "error": 0}
+        for item in self.items:
+            counts[item.result.status] += 1
+        return counts
+
+    def has_failures(self) -> bool:
+        return any(item.result.status in {"fail", "error"} for item in self.items)

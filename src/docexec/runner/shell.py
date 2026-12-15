@@ -9,6 +9,7 @@ from pathlib import Path
 _BASH_LANGS = {"bash", "sh", "shell", "console", "python"}
 _POWERSHELL_LANGS = {"powershell", "pwsh"}
 _CMD_LANGS = {"cmd", "bat"}
+SUPPORTED_LANGS = frozenset(_BASH_LANGS | _POWERSHELL_LANGS | _CMD_LANGS)
 
 
 def _find_bash() -> str | None:
