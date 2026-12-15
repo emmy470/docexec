@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Literal
+
+Status = Literal["pass", "fail", "skip", "error"]
 
 
 @dataclass(slots=True)
@@ -38,3 +41,18 @@ class DocBlock:
             if directive.name == name:
                 return directive
         return None
+
+
+@dataclass(slots=True)
+class BlockResult:
+    """The outcome of one documented command block."""
+
+    file: str
+    line: int
+    status: Status
+    exit_code: int | None
+    duration_ms: int
+    stdout: str = ""
+    stderr: str = ""
+    failures: list[str] = field(default_factory=list)
+    message: str = ""
