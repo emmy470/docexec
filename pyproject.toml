@@ -57,7 +57,7 @@ include = [
   "tests",
   "examples",
   "docs",
-  "action",
+  "action.yml",
   "README.md",
   "CHANGELOG.md",
   "CONTRIBUTING.md",

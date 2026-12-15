@@ -1,0 +1,38 @@
+name: action-self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  passing-examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          paths: examples/cli-tool/README.md,examples/python-lib/README.md
+          comment: "false"
+          fail_on: fail
+
+  failing-example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: expected_failure
+        uses: ./
+        continue-on-error: true
+        with:
+          paths: examples/ops-docs/README.md
+          comment: "false"
+          fail_on: fail
+      - name: Assert the broken example was caught
+        if: steps.expected_failure.outcome != 'failure'
+        run: |
+          echo "docexec did not fail on the intentionally broken example"
+          exit 1

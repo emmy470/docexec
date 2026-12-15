@@ -1,0 +1,90 @@
+name: docexec
+description: Run the commands in your README and docs as CI tests
+author: emmy470
+
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  paths:
+    description: Comma-separated files, directories, or glob patterns
+    required: false
+    default: README.md
+  comment:
+    description: Post or update the report as a pull request comment
+    required: false
+    default: "true"
+  fail_on:
+    description: "fail or never"
+    required: false
+    default: fail
+  python_version:
+    description: Python version used to run docexec
+    required: false
+    default: "3.11"
+
+outputs:
+  exit_code:
+    description: docexec exit code (0 pass, 1 failure, 2 config or parse error)
+    value: ${{ steps.check.outputs.exit_code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python_version }}
+
+    - name: Install docexec
+      shell: bash
+      run: python -m pip install --disable-pip-version-check "${{ github.action_path }}"
+
+    - name: Run docexec
+      id: check
+      shell: bash
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_FAIL_ON: ${{ inputs.fail_on }}
+        REPORT_PATH: ${{ runner.temp }}/docexec-report.md
+        STDERR_PATH: ${{ runner.temp }}/docexec-stderr.log
+      run: |
+        set +e
+        IFS=',' read -ra paths <<< "$INPUT_PATHS"
+        docexec check "${paths[@]}" --format markdown --fail-on "$INPUT_FAIL_ON" \
+          > "$REPORT_PATH" 2> "$STDERR_PATH"
+        code=$?
+        set -e
+        if [ -s "$REPORT_PATH" ]; then
+          cat "$REPORT_PATH" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        if [ -s "$STDERR_PATH" ]; then
+          cat "$STDERR_PATH" >&2
+        fi
+        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+        exit 0
+
+    - name: Comment on pull request
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        REPORT_PATH: ${{ runner.temp }}/docexec-report.md
+      run: |
+        if [ ! -s "$REPORT_PATH" ]; then
+          exit 0
+        fi
+        gh pr comment "$PR_NUMBER" --edit-last --body-file "$REPORT_PATH" \
+          || gh pr comment "$PR_NUMBER" --body-file "$REPORT_PATH"
+
+    - name: Propagate docexec result
+      shell: bash
+      env:
+        EXIT_CODE: ${{ steps.check.outputs.exit_code }}
+      run: |
+        if [ -z "$EXIT_CODE" ]; then
+          EXIT_CODE=2
+        fi
+        exit "$EXIT_CODE"

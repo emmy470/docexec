@@ -74,6 +74,13 @@ docexec init README.md
 | `docexec list [PATHS...]` | 列出命令块、语言、行号与已解析的注解 |
 | `docexec --help` | 查看命令与参数 |
 
+三个合成示例位于 `examples/`：CLI 工具、Python 库、运维文档。运维文档中故意保留了一条失效命令和一个缺失工具，用于演示拦截效果。
+
+```shell
+docexec check examples/cli-tool/README.md examples/python-lib/README.md
+docexec check examples/ops-docs/README.md   # 预期退出码 1
+```
+
 ## 注解语法
 
 注解可以写在代码块首行的注释里：
@@ -119,18 +126,21 @@ on: pull_request
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: emmy470/docexec@v0.1
         with:
-          python-version: "3.11"
-      - run: pipx install docexec
-      - run: docexec check README.md docs/
+          paths: README.md,docs
+          comment: true
+          fail_on: fail
 ```
+
+`comment: true` 会在 PR 中创建或更新报告评论；不需要评论时去掉 `pull-requests: write` 权限并把 `comment` 设为 `false`。[Action 文档](docs/github-action.md)
 
 默认不注入凭据、不启用网络；依赖外网的命令块需要显式声明 `allow-network`，并建议配合 `skip-reason` 或 mock 使用。
 
