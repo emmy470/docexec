@@ -1,0 +1,173 @@
+# docexec · 可执行文档守护
+
+**把 README 和 docs 里的命令块变成 CI 用例：每次 PR 真实执行，命令失效时指到具体行号。**
+
+[![CI](https://github.com/emmy470/docexec/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/emmy470/docexec/actions/workflows/ci.yml?query=branch%3Amain)
+[![PyPI](https://img.shields.io/pypi/v/docexec.svg)](https://pypi.org/project/docexec/)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![License MIT](https://img.shields.io/badge/License-MIT-20765C.svg)](https://github.com/emmy470/docexec/blob/main/LICENSE)
+
+> 文档里最贵的一行字，是那句「复制粘贴运行」。
+> `docexec` 让文档中的命令接受和代码一样的检查：命令挂了、输出变了、参数过期了，都会在 PR 阶段被拦下。
+
+> 当前处于 v0.1 开发阶段，命令与输出格式可能调整。
+
+## 安装
+
+需要 Python 3.11 或更新版本。[PyPI 项目](https://pypi.org/project/docexec/) · [pipx 安装说明](https://pipx.pypa.io/stable/installation/)
+
+```shell
+pipx install docexec
+docexec --version
+```
+
+也可以用 uv 安装。[uv 安装说明](https://docs.astral.sh/uv/getting-started/installation/)
+
+```shell
+uv tool install docexec
+```
+
+## 快速开始
+
+在 `README.md` 的命令块中加入期望：
+
+```bash
+# docexec: assert-exit 0
+# docexec: stdout-contains "Usage:"
+mytool --help
+```
+
+运行检查：
+
+```shell
+docexec check README.md
+```
+
+退出码：`0` 全部通过或跳过，`1` 存在失败块，`2` 配置或解析错误。
+
+只列出文档里的命令块与解析出的注解：
+
+```shell
+docexec list README.md docs/
+```
+
+为已有命令生成建议注解，`init` 只打印建议，不修改文件：
+
+```shell
+docexec init README.md
+```
+
+## 它解决什么问题
+
+| 场景 | 没有 docexec | 有 docexec |
+| --- | --- | --- |
+| 安装命令失效 | 新人照着 README 敲，报错后自己猜 | PR 阶段直接失败，指出所在文件与行号 |
+| 参数改名 | 代码改了，文档没人改 | 断言失败，阻止合并 |
+| 示例输出过期 | 没人发现文档与实际输出不一致 | `stdout-contains` 失败并展示实际输出 |
+
+## 核心命令
+
+| 命令 | 用途 |
+| --- | --- |
+| `docexec check [PATHS...]` | 抽取、执行并断言文档中的命令块。支持 `--format`、`--jobs` 和 `--fail-on` |
+| `docexec init [PATHS...]` | 扫描文档并打印建议注解，不写入文件 |
+| `docexec list [PATHS...]` | 列出命令块、语言、行号与已解析的注解 |
+| `docexec --help` | 查看命令与参数 |
+
+## 注解语法
+
+注解可以写在代码块首行的注释里：
+
+```bash
+# docexec: assert-exit 0
+# docexec: stdout-contains "Usage:"
+mytool --help
+```
+
+也可以写在代码块前的 HTML 注释中，多个指令用分号分隔：
+
+````markdown
+<!-- docexec: assert-exit 0; stdout-contains "Usage:" -->
+```bash
+mytool --help
+```
+````
+
+| 指令 | 作用 |
+| --- | --- |
+| `assert-exit <code>` | 断言退出码，默认 `0` |
+| `stdout-contains <text>` | 标准输出必须包含指定文本 |
+| `stdout-regex <pattern>` | 标准输出必须匹配正则 |
+| `stdout-not-contains <text>` | 标准输出不得包含指定文本 |
+| `stderr-contains <text>` | 标准错误必须包含指定文本 |
+| `skip` / `skip-reason <text>` | 跳过该块并记录原因 |
+| `require-env VAR1,VAR2` | 缺少环境变量时跳过 |
+| `timeout <seconds>` | 覆盖默认的 60 秒超时 |
+| `cwd <dir>` | 指定工作目录，默认为仓库根目录 |
+| `allow-network` | 声明该块依赖网络，报告中会标注 |
+| `check-exists <cmd>` | 只检查命令是否在 `PATH` 中可用 |
+
+支持 `bash`、`sh`、`shell`、`console`、`python`、`powershell` 和 `cmd` 语言标签。未注解的命令块按默认规则执行，期望退出码为 `0`。
+
+## CI 集成
+
+将下方工作流保存到 `.github/workflows/docexec.yml`，在 PR 中检查 README 与 `docs/` 的命令块：
+
+```yaml
+name: docexec
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pipx install docexec
+      - run: docexec check README.md docs/
+```
+
+默认不注入凭据、不启用网络；依赖外网的命令块需要显式声明 `allow-network`，并建议配合 `skip-reason` 或 mock 使用。
+
+## 谁在用
+
+- **docexec 自身（dogfooding）**：README 与 `docs/` 中的命令块通过 `docexec check` 校验。
+
+## 与其他方案的差异
+
+| 方案 | 定位 | 与 docexec 的区别 |
+| --- | --- | --- |
+| [endocode/shelldoc](https://github.com/endocode/shelldoc) | Shell 脚本与 Markdown 互转 | 方向相反：生成文档，不执行文档 |
+| [ondraulehla/readme-ci](https://github.com/ondraulehla/readme-ci) | README 校验 | 专注 README，功能范围较窄 |
+| [maypress/RunDoc](https://github.com/maypress/RunDoc) | 文档代码执行 | 思路接近，生态与文档仍在早期 |
+| [realazthat/snipinator](https://github.com/realazthat/snipinator) | 代码片段提取 | 以抽取为主，不做执行与断言 |
+| CI 中手写 smoke 脚本 | 灵活 | 文档与脚本各写一遍，仍是两份事实源 |
+
+## 常见问题
+
+1. **会不会误报？** 支持 `skip`、`skip-reason` 和 `require-env` 豁免；未注解块使用宽松的默认规则。
+2. **能跑 Windows 命令吗？** 支持 `powershell` 与 `cmd` 语言块；Windows 下缺少 bash 时会跳过并提示。
+3. **会执行危险命令吗？** 默认不注入凭据、不启用网络，执行环境只透传白名单变量。建议在 CI 的一次性 runner 中运行。
+4. **和 doctest 有什么区别？** doctest 检查 Python 交互示例；docexec 面向 README、部署文档和多语言命令行示例。
+5. **支持哪些文件？** v0.1 支持 `.md` 与 `.mdx`，`.rst` 在后续版本提供。
+
+## 路线图
+
+- v0.1：Markdown/MDX 代码块执行、断言、GitHub Action 与 PR 评论
+- v0.2：Python 代码块专用执行、`.rst` 支持、可选的容器化执行
+- v0.3：`docexec init --apply`、多文件并行、链接检查插件
+
+## 许可、贡献与中文文档
+
+- 许可证：[MIT](https://github.com/emmy470/docexec/blob/main/LICENSE)
+- 问题与建议：[GitHub Issues](https://github.com/emmy470/docexec/issues)
+- 贡献：欢迎提交 Issue 或 PR；提交前请先说明使用场景与期望行为
+
+### 作者与致谢
+
+- **作者**：GitHub：https://github.com/emmy470 ｜ Gitee：https://gitee.com/KingSleyF
