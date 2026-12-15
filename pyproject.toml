@@ -38,6 +38,9 @@ dev = [
   "mypy>=1.11",
   "build>=1.2",
 ]
+docs = [
+  "Pillow>=10",
+]
 
 [project.scripts]
 docexec = "docexec.cli:main"
@@ -47,6 +50,7 @@ Homepage = "https://github.com/emmy470/docexec"
 Repository = "https://github.com/emmy470/docexec"
 Issues = "https://github.com/emmy470/docexec/issues"
 Changelog = "https://github.com/emmy470/docexec/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/emmy470/docexec/tree/main/docs"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/docexec"]
@@ -56,7 +60,9 @@ include = [
   "src/docexec",
   "tests",
   "examples",
+  "assets",
   "docs",
+  "scripts",
   "action.yml",
   "README.md",
   "CHANGELOG.md",

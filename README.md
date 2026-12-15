@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/emmy470/docexec/main/assets/logo.svg" width="104" alt="docexec logo">
+</p>
+
 # docexec · 可执行文档守护
 
 **把 README 和 docs 里的命令块变成 CI 用例：每次 PR 真实执行，命令失效时指到具体行号。**
@@ -7,10 +11,12 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![License MIT](https://img.shields.io/badge/License-MIT-20765C.svg)](https://github.com/emmy470/docexec/blob/main/LICENSE)
 
+[![README 参数从 --help 变成 --hlep 后，docexec 在 PR 阶段拦截失败；修复后检查恢复通过。](https://raw.githubusercontent.com/emmy470/docexec/main/assets/docexec-demo.gif)](https://github.com/emmy470/docexec/tree/main/examples)
+
+演示使用合成项目：先改坏一个参数，CI 指出文件和行号并阻止合并；改回后检查通过。素材脚本见 [`scripts/generate_demo_gif.py`](scripts/generate_demo_gif.py)。
+
 > 文档里最贵的一行字，是那句「复制粘贴运行」。
 > `docexec` 让文档中的命令接受和代码一样的检查：命令挂了、输出变了、参数过期了，都会在 PR 阶段被拦下。
-
-> 当前处于 v0.1 开发阶段，命令与输出格式可能调整。
 
 ## 安装
 
@@ -81,6 +87,15 @@ docexec check examples/cli-tool/README.md examples/python-lib/README.md
 docexec check examples/ops-docs/README.md   # 预期退出码 1
 ```
 
+失败报告会保留到输出尾部，并直接给出可定位的 `文件:行号`：
+
+```text
+docexec — 通过 1 · 失败 2 · 跳过 1 · 错误 0
+
+FAIL README.md:14 (bash)
+  - expected exit code 0, got 2
+```
+
 ## 注解语法
 
 注解可以写在代码块首行的注释里：
@@ -146,7 +161,7 @@ jobs:
 
 ## 谁在用
 
-- **docexec 自身（dogfooding）**：README 与 `docs/` 中的命令块通过 `docexec check` 校验。
+- **docexec 自身（dogfooding）**：`examples/` 与 Action 自测工作流每次提交都会运行真实命令块。
 
 ## 与其他方案的差异
 
@@ -166,6 +181,8 @@ jobs:
 4. **和 doctest 有什么区别？** doctest 检查 Python 交互示例；docexec 面向 README、部署文档和多语言命令行示例。
 5. **支持哪些文件？** v0.1 支持 `.md` 与 `.mdx`，`.rst` 在后续版本提供。
 
+更多边界与安全说明见 [FAQ](docs/faq.md)。
+
 ## 路线图
 
 - v0.1：Markdown/MDX 代码块执行、断言、GitHub Action 与 PR 评论
@@ -176,7 +193,9 @@ jobs:
 
 - 许可证：[MIT](https://github.com/emmy470/docexec/blob/main/LICENSE)
 - 问题与建议：[GitHub Issues](https://github.com/emmy470/docexec/issues)
-- 贡献：欢迎提交 Issue 或 PR；提交前请先说明使用场景与期望行为
+- 贡献：[CONTRIBUTING.md](CONTRIBUTING.md)；提交前请先说明使用场景与期望行为
+- 版本记录：[CHANGELOG.md](CHANGELOG.md)
+- 中文文档：[docs/](docs/)
 
 ### 作者与致谢
 

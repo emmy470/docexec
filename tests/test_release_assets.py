@@ -1,0 +1,42 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_demo_gif_is_publishable() -> None:
+    data = (ROOT / "assets" / "docexec-demo.gif").read_bytes()
+
+    assert data[:6] in {b"GIF87a", b"GIF89a"}
+    assert int.from_bytes(data[6:8], "little") == 1200
+    assert int.from_bytes(data[8:10], "little") == 675
+    assert len(data) <= 3 * 1024 * 1024
+
+
+def test_readme_is_product_documentation() -> None:
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    assert "assets/docexec-demo.gif" in text
+    assert "assets/logo.svg" in text
+    assert "CONTRIBUTING.md" in text
+    assert "CHANGELOG.md" in text
+    assert "工作进度" not in text
+    assert "计划书" not in text
+
+
+def test_changelog_has_v010_and_author_credit() -> None:
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+    assert "## [0.1.0] - 2026-12-15" in text
+    assert "https://github.com/emmy470" in text
+    assert "https://gitee.com/KingSleyF" in text
+
+
+def test_release_workflows_use_verified_publishing() -> None:
+    publish = (ROOT / ".github" / "workflows" / "publish.yml").read_text(encoding="utf-8")
+    release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+
+    assert "pypa/gh-action-pypi-publish@release/v1" in publish
+    assert "environment:" in publish
+    assert "id-token: write" in publish
+    assert "--verify-tag" in release
+    assert "release-notes.md" in release
