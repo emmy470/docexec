@@ -1,6 +1,6 @@
 # Standalone programs
 
-Version 0.3 publishes native one-dir builds for four targets. Each archive
+Version 0.4 publishes native one-dir builds for four targets. Each archive
 bundles the CPython runtime and docexec's Python dependencies, so launching
 docexec does not require a separately installed Python interpreter.
 
@@ -8,10 +8,10 @@ docexec does not require a separately installed Python interpreter.
 
 | Release target | Runner used for the build | Artifact |
 | --- | --- | --- |
-| Windows x86_64 | `windows-latest` | `docexec-v0.3.0-windows-x86_64.zip` |
-| Linux x86_64 | `ubuntu-latest` | `docexec-v0.3.0-linux-x86_64.tar.gz` |
-| macOS arm64 | `macos-15` | `docexec-v0.3.0-macos-arm64.tar.gz` |
-| macOS x86_64 | `macos-15-intel` | `docexec-v0.3.0-macos-x86_64.tar.gz` |
+| Windows x86_64 | `windows-latest` | `docexec-v0.4.0-windows-x86_64.zip` |
+| Linux x86_64 | `ubuntu-latest` | `docexec-v0.4.0-linux-x86_64.tar.gz` |
+| macOS arm64 | `macos-15` | `docexec-v0.4.0-macos-arm64.tar.gz` |
+| macOS x86_64 | `macos-15-intel` | `docexec-v0.4.0-macos-x86_64.tar.gz` |
 
 Every artifact is built on a native runner with the architecture named in its
 filename. The project does not publish cross-compiled artifacts as native
@@ -27,7 +27,7 @@ A GitHub Release contains:
 - the pure-Python wheel and source distribution.
 
 Each platform archive contains a top-level directory such as
-`docexec-v0.3.0-linux-x86_64/`, the `docexec` executable (`docexec.exe` on
+`docexec-v0.4.0-linux-x86_64/`, the `docexec` executable (`docexec.exe` on
 Windows), the PyInstaller `_internal/` directory, `BUILD-INFO.json`, and the
 MIT license.
 
@@ -108,8 +108,8 @@ artifact is unsigned.
 Extract the `.tar.gz` file and run the executable:
 
 ```text
-tar -xzf docexec-v0.3.0-linux-x86_64.tar.gz
-./docexec-v0.3.0-linux-x86_64/docexec --version
+tar -xzf docexec-v0.4.0-linux-x86_64.tar.gz
+./docexec-v0.4.0-linux-x86_64/docexec --version
 ```
 
 The executable bit is preserved by the tar archive.
@@ -119,8 +119,8 @@ The executable bit is preserved by the tar archive.
 Extract the archive matching the machine architecture:
 
 ```text
-tar -xzf docexec-v0.3.0-macos-arm64.tar.gz
-./docexec-v0.3.0-macos-arm64/docexec --version
+tar -xzf docexec-v0.4.0-macos-arm64.tar.gz
+./docexec-v0.4.0-macos-arm64/docexec --version
 ```
 
 Use the `macos-x86_64` archive on Intel Macs. Gatekeeper may reject the

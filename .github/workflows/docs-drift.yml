@@ -9,6 +9,11 @@ on:
       - examples/**
       - src/**
       - action.yml
+      - scripts/github_action.py
+      - Dockerfile
+      - .dockerignore
+      - .pre-commit-hooks.yaml
+      - templates/**
       - .github/workflows/docs-drift.yml
   push:
     branches: [main]
@@ -19,6 +24,11 @@ on:
       - examples/**
       - src/**
       - action.yml
+      - scripts/github_action.py
+      - Dockerfile
+      - .dockerignore
+      - .pre-commit-hooks.yaml
+      - templates/**
       - .github/workflows/docs-drift.yml
   workflow_dispatch:
 

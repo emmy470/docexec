@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "docexec"
-version = "0.3.0"
+version = "0.4.0"
 description = "Run the commands in your README as real CI tests: extract, execute, assert."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -38,6 +38,8 @@ dev = [
   "mypy>=1.11",
   "build>=1.2",
   "pyinstaller>=6.10,<7",
+  "pre-commit>=3.7",
+  "pyyaml>=6",
 ]
 docs = [
   "Pillow>=10",
@@ -52,6 +54,7 @@ Repository = "https://github.com/emmy470/docexec"
 Issues = "https://github.com/emmy470/docexec/issues"
 Changelog = "https://github.com/emmy470/docexec/blob/main/CHANGELOG.md"
 Documentation = "https://github.com/emmy470/docexec/tree/main/docs"
+Container = "https://github.com/emmy470/docexec/pkgs/container/docexec"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/docexec"]
@@ -65,6 +68,10 @@ include = [
   "docs",
   "scripts",
   "action.yml",
+  ".pre-commit-hooks.yaml",
+  "templates",
+  "Dockerfile",
+  ".dockerignore",
   "README.md",
   "README.en.md",
   "CHANGELOG.md",

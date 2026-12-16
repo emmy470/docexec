@@ -14,6 +14,7 @@
 [![CI](https://github.com/emmy470/docexec/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/emmy470/docexec/actions/workflows/ci.yml?query=branch%3Amain)
 [![PyPI](https://img.shields.io/pypi/v/docexec.svg)](https://pypi.org/project/docexec/)
 [![Standalone releases](https://img.shields.io/github/v/release/emmy470/docexec?label=standalone)](https://github.com/emmy470/docexec/releases/latest)
+[![Container](https://img.shields.io/badge/ghcr.io-docexec-2496ED.svg?logo=docker&logoColor=white)](https://github.com/emmy470/docexec/pkgs/container/docexec)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![License MIT](https://img.shields.io/badge/License-MIT-20765C.svg)](https://github.com/emmy470/docexec/blob/main/LICENSE)
 
@@ -39,7 +40,7 @@ You can also install it with uv. See the [uv installation guide](https://docs.as
 uv tool install docexec
 ```
 
-Version 0.3 also ships standalone programs that do not require a separate
+The current release also ships standalone programs that do not require a separate
 Python installation to launch:
 
 - Windows x86_64
@@ -104,7 +105,7 @@ docexec init README.md
 
 ## Configuration
 
-Version 0.3 supports a versioned `docexec.toml` at the repository root for
+The current release supports a versioned `docexec.toml` at the repository root for
 default paths, ignore rules, timeout defaults, and the Python interpreter:
 
 ```toml
@@ -193,16 +194,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v0.3.0
+      - uses: emmy470/docexec@v0.4.0
         with:
           paths: README.md,docs
           comment: true
           fail_on: fail
 ```
 
-`comment: true` creates or updates a pull-request report. Remove
+The Action is implemented in Python and does not require Bash or `gh`; its
+self-test covers Linux, Windows, and macOS. `comment: true` creates or updates
+one report comment through the GitHub REST API. A comment failure is reported
+as a warning and does not replace the documentation-check result. Remove
 `pull-requests: write` and set `comment: false` if you do not need comments.
 See [the Action guide](docs/github-action.md).
+
+The same check is available through other CI entry points:
+
+| Entry point | Purpose | Guide |
+| --- | --- | --- |
+| GitHub Actions | Job summary, PR report comment, and exit-code propagation | [GitHub Action](docs/github-action.md) |
+| GitLab CI | Merge-request/default-branch checks and a Markdown artifact | [GitLab CI](docs/gitlab-ci.md) |
+| pre-commit | Check changed Markdown/MDX/RST files before committing | [pre-commit](docs/pre-commit.md) |
+| OCI image | Reproducible Linux `amd64`/`arm64` execution environment | [OCI image](docs/container.md) |
 
 The host environment is not copied wholesale. Only allowlisted variables and
 variables explicitly named by `require-env` reach the child process. A block
@@ -241,7 +254,7 @@ network and read or write files with the current user's permissions.
 4. **How is this different from doctest?** doctest checks interactive Python
    examples. docexec covers README, deployment, and multi-language command
    examples.
-5. **Which files are supported?** Version 0.3 supports `.md`, `.mdx`, and
+5. **Which files are supported?** The current version supports `.md`, `.mdx`, and
    `.rst`. Python blocks execute through the selected Python interpreter; use
    `bash` or `shell` for a shell command that invokes `python`.
 6. **Do standalone programs need Python?** No Python installation is needed to
@@ -262,7 +275,7 @@ The full roadmap, platform matrix, and release gates are in
 - v0.1: Markdown/MDX execution, assertions, GitHub Action, and pull-request comments
 - v0.2: Stable configuration contract, native Python blocks, `.rst`, stable JSON fields, and three-platform CLI smoke
 - v0.3: Four native standalone targets, checksum manifests, and native-runner smoke
-- v0.4: GitLab CI, pre-commit, OCI image, and Action hardening
+- v0.4: GitLab CI, pre-commit, multi-architecture OCI image, and cross-platform Action hardening
 - v1.0: Stable configuration/report schemas, signed artifacts, and compatibility guarantees
 
 ## License, contribution, and docs

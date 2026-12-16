@@ -7,18 +7,43 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
+
+concurrency:
+  group: action-self-test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  passing-examples:
-    runs-on: ubuntu-latest
+  cross-platform-smoke:
+    name: smoke ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: ./
+      - id: docexec
+        uses: ./
         with:
-          paths: examples/cli-tool/README.md,examples/python-lib/README.md,examples/python-native/README.md
+          paths: examples/python-native/README.md,examples/rst-guide/guide.rst
           comment: "false"
           fail_on: fail
+      - name: Assert Action outputs
+        shell: python
+        env:
+          DOEXEC_EXIT_CODE: ${{ steps.docexec.outputs.exit_code }}
+          DOEXEC_REPORT_PATH: ${{ steps.docexec.outputs.report_path }}
+        run: |
+          import os
+          from pathlib import Path
+
+          assert os.environ["DOEXEC_EXIT_CODE"] == "0"
+          report = Path(os.environ["DOEXEC_REPORT_PATH"])
+          assert report.is_file()
+          assert report.stat().st_size > 0
 
   failing-example:
     runs-on: ubuntu-latest
@@ -36,3 +61,41 @@ jobs:
         run: |
           echo "docexec did not fail on the intentionally broken example"
           exit 1
+
+  pull-request-comment:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          paths: examples/python-native/README.md
+          comment: "true"
+          fail_on: fail
+      - name: Assert the REST report comment exists
+        shell: python
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          import json
+          import os
+          import urllib.request
+
+          request = urllib.request.Request(
+              f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/issues/"
+              f"{os.environ['PR_NUMBER']}/comments?per_page=100",
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                  "User-Agent": "docexec-action-self-test",
+              },
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              comments = json.load(response)
+          assert sum("<!-- docexec-report -->" in item.get("body", "") for item in comments) == 1

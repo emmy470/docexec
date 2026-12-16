@@ -1,0 +1,8 @@
+- id: docexec
+  name: docexec
+  description: Run documented commands in Markdown, MDX, and RST files
+  entry: docexec check
+  language: python
+  types_or: [markdown, mdx, rst]
+  pass_filenames: true
+  require_serial: true

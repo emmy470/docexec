@@ -4,6 +4,38 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-16
+
+### Added
+
+- A Python-backed composite GitHub Action with `report_path` output and
+  self-tests on Linux, Windows, and macOS.
+- A GitLab CI template that runs the OCI image and uploads the Markdown report
+  even when the job fails.
+- A `pre-commit` hook manifest for changed Markdown, MDX, and RST files.
+- A multi-architecture OCI image for `linux/amd64` and `linux/arm64`, with
+  non-root execution, OCI metadata, provenance, and an SBOM.
+- Container smoke tests that execute passing Python/RST examples and verify
+  that an intentionally broken example is rejected.
+- Integration documentation and contract tests for every new CI entry point.
+
+### Changed
+
+- The GitHub Action now uses a cross-platform Python runner instead of Bash
+  and the `gh` CLI.
+- Pull-request reports are created or updated through the GitHub REST API and
+  carry a stable marker. A comment failure warns but does not mask the check
+  result.
+- CI scripts and documentation now use `v0.4.0` for the GitHub Action and
+  release image.
+
+### Security
+
+- The Action uses `pull-requests: write` only when comments are enabled; the
+  container publish job receives `packages: write` separately.
+- The OCI image runs as UID/GID `10001` and documents that it remains an
+  execution environment, not a hardened sandbox for untrusted documents.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added

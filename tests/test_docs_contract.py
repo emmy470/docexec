@@ -36,6 +36,9 @@ def test_readme_and_docs_use_registered_commands() -> None:
         ROOT / "docs" / "migrations.md",
         ROOT / "docs" / "issue-triage.md",
         ROOT / "docs" / "standalone.md",
+        ROOT / "docs" / "gitlab-ci.md",
+        ROOT / "docs" / "pre-commit.md",
+        ROOT / "docs" / "container.md",
     ]
 
     for source in sources:
@@ -52,8 +55,11 @@ def test_roadmap_names_target_platforms_and_channels() -> None:
         "macOS x86_64",
         "v0.3",
         "v0.2",
+        "v0.4",
         "GitHub Action",
         "GitLab CI",
+        "pre-commit",
+        "OCI",
     ):
         assert target in text
 
@@ -117,3 +123,18 @@ def test_configuration_and_report_contracts_are_documented() -> None:
     assert "schema_version" in report
     assert "code_start_line" in report
     assert "python` blocks now run" in migration
+    assert "From 0.3.x to 0.4.0" in migration
+
+
+def test_action_and_container_guides_state_permissions_and_boundaries() -> None:
+    action = (ROOT / "docs" / "github-action.md").read_text(encoding="utf-8")
+    container = (ROOT / "docs" / "container.md").read_text(encoding="utf-8")
+    roadmap = (ROOT / "docs" / "roadmap.md").read_text(encoding="utf-8")
+
+    assert "pull-requests: write" in action
+    assert "comment failure" in action.lower()
+    assert "not a security sandbox" in action
+    assert "linux/amd64" in container
+    assert "linux/arm64" in container
+    assert "not a hardened security" in container
+    assert "Current release: **v0.4.0**" in roadmap
