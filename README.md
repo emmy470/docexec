@@ -185,9 +185,13 @@ jobs:
 
 ## 路线图
 
+完整路线图、平台矩阵和发布门禁见 [docs/roadmap.md](docs/roadmap.md)。
+
 - v0.1：Markdown/MDX 代码块执行、断言、GitHub Action 与 PR 评论
-- v0.2：Python 代码块专用执行、`.rst` 支持、可选的容器化执行
-- v0.3：`docexec init --apply`、多文件并行、链接检查插件
+- v0.2：稳定配置契约、Python 块原生执行、`.rst` 与三平台 CLI smoke
+- v0.3：Windows/Linux/macOS 独立程序与校验清单
+- v0.4：GitLab CI、pre-commit、OCI 镜像与 Action 加固
+- v1.0：稳定配置/报告 schema、签名产物与完整兼容性承诺
 
 ## 许可、贡献与中文文档
 

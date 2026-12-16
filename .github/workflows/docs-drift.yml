@@ -1,0 +1,52 @@
+name: docs-drift
+
+on:
+  pull_request:
+    paths:
+      - README.md
+      - docs/**
+      - examples/**
+      - src/**
+      - action.yml
+      - .github/workflows/docs-drift.yml
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - docs/**
+      - examples/**
+      - src/**
+      - action.yml
+      - .github/workflows/docs-drift.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+
+      - name: Check passing examples
+        run: docexec check examples/cli-tool/README.md examples/python-lib/README.md
+
+      - name: Confirm the stale example is caught
+        run: |
+          set +e
+          docexec check examples/ops-docs/README.md
+          code=$?
+          set -e
+          test "$code" -eq 1
+
+      - name: Contract tests
+        run: pytest -q tests/test_docs_contract.py tests/test_release_contract.py

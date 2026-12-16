@@ -4,6 +4,17 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Long-term roadmap covering the command kernel, standalone programs, CI
+  integrations, and stable contracts.
+- Issue Forms and triage rules for reproducible bugs, features, and
+  documentation drift.
+- Documentation drift and native-platform smoke workflows, plus contract tests
+  for documented commands, versions, and roadmap targets.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

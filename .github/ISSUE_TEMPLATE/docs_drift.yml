@@ -1,0 +1,47 @@
+name: Documentation drift
+description: Report a command, output, or platform statement that no longer matches the project
+title: "[docs-drift] "
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: File and line
+      placeholder: "README.md:42"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: docexec version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: documented
+    attributes:
+      label: Documented command or claim
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual command, output, or behavior
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Provide a synthetic fixture or the exact command used.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I removed secrets, internal hosts, and customer data.
+          required: true

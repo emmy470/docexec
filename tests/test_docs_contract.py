@@ -1,0 +1,79 @@
+import re
+from pathlib import Path
+
+from typer.main import get_command
+
+from docexec.cli import app
+from docexec.parser import parse_markdown
+
+ROOT = Path(__file__).resolve().parents[1]
+COMMAND_RE = re.compile(r"^\s*(?:\$\s*)?docexec\s+(?P<command>[A-Za-z][A-Za-z0-9_-]*)")
+
+
+def documented_commands(path: Path) -> set[str]:
+    commands: set[str] = set()
+    for block in parse_markdown(path.read_text(encoding="utf-8"), file=path.as_posix()):
+        for line in block.code.splitlines():
+            if line.lstrip().startswith("#"):
+                continue
+            match = COMMAND_RE.match(line)
+            if match is None:
+                continue
+            command = match.group("command")
+            if command in {"--help", "-h", "--version"}:
+                continue
+            commands.add(command)
+    return commands
+
+
+def test_readme_and_docs_use_registered_commands() -> None:
+    registered = set(get_command(app).commands)
+    sources = [
+        ROOT / "README.md",
+        ROOT / "docs" / "github-action.md",
+        ROOT / "docs" / "issue-triage.md",
+    ]
+
+    for source in sources:
+        assert documented_commands(source) <= registered, source
+
+
+def test_roadmap_names_target_platforms_and_channels() -> None:
+    text = (ROOT / "docs" / "roadmap.md").read_text(encoding="utf-8")
+
+    for target in (
+        "Windows x86_64",
+        "Linux x86_64",
+        "macOS arm64",
+        "macOS x86_64",
+        "v0.3",
+        "GitHub Action",
+        "GitLab CI",
+    ):
+        assert target in text
+
+
+def test_issue_forms_collect_reproduction_evidence() -> None:
+    templates = ROOT / ".github" / "ISSUE_TEMPLATE"
+    for name in ("bug_report.yml", "feature_request.yml", "docs_drift.yml"):
+        text = (templates / name).read_text(encoding="utf-8")
+        assert "validations:" in text
+        assert "required: true" in text
+        assert "type: textarea" in text
+
+    config = (templates / "config.yml").read_text(encoding="utf-8")
+    assert "blank_issues_enabled: false" in config
+    assert "security/advisories/new" in config
+
+
+def test_drift_and_platform_workflows_are_present() -> None:
+    drift = (ROOT / ".github" / "workflows" / "docs-drift.yml").read_text(encoding="utf-8")
+    platform = (ROOT / ".github" / "workflows" / "platform-smoke.yml").read_text(encoding="utf-8")
+
+    assert "docexec check examples/cli-tool/README.md" in drift
+    assert "examples/ops-docs/README.md" in drift
+    assert "tests/test_docs_contract.py" in drift
+    for runner in ("ubuntu-latest", "windows-latest", "macos-latest"):
+        assert runner in platform
+    assert "docexec --version" in platform
+    assert "docexec --help" in platform

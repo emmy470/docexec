@@ -44,7 +44,12 @@ The first command exits `0`; the second intentionally exits `1`.
 ## Reporting bugs
 
 Include the docexec version, operating system, minimal Markdown snippet, and
-the actual report. Redact tokens, internal hosts, and customer data.
+the actual report. Redact tokens, internal hosts, and customer data. Use the
+repository Issue Forms for bugs, feature proposals, or documentation drift;
+see [Issue triage](docs/issue-triage.md) for required evidence and severity.
+
+For security vulnerabilities, use GitHub's private security advisory instead
+of a public issue. See [Security boundary](docs/security.md).
 
 ## 作者与致谢
 

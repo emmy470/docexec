@@ -1,0 +1,71 @@
+name: Bug report
+description: Report a reproducible command or report failure
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a synthetic Markdown snippet and redact credentials, internal
+        hosts, and customer data. For a security issue, use the private
+        advisory link instead.
+  - type: input
+    id: version
+    attributes:
+      label: docexec version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: shell
+    attributes:
+      label: Interpreter
+      options:
+        - bash
+        - PowerShell
+        - cmd
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include the smallest Markdown fence and annotations.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the exit code and a short report tail.
+      render: shell
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I removed secrets, internal hosts, and customer data.
+          required: true
+        - label: I understand that docexec executes real commands and is not a sandbox.
+          required: true

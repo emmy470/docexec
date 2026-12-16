@@ -58,6 +58,8 @@ def test_relative_markdown_links_resolve() -> None:
         ROOT / "README.md",
         ROOT / "docs" / "faq.md",
         ROOT / "docs" / "security.md",
+        ROOT / "docs" / "roadmap.md",
+        ROOT / "docs" / "issue-triage.md",
     ]
     link_pattern = re.compile(r"\]\((?!https?://)([^)#]+\.md)(?:#[^)]*)?\)")
 
