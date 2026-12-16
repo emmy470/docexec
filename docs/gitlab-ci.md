@@ -10,7 +10,7 @@ Pin the template and image to the same release:
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/emmy470/docexec/v0.4.0/templates/gitlab/docexec.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/emmy470/docexec/v0.5.0/templates/gitlab/docexec.gitlab-ci.yml
 ```
 
 If remote includes are disabled in your GitLab instance, copy the template
@@ -43,9 +43,10 @@ stages, define a `test` stage or override `docexec.stage`.
 ## Report and exit behavior
 
 The report and error log are uploaded even when the job fails. The job exits
-with docexec's result: `0` for pass, `1` for a failed block, and `2` for a
-configuration or parse error. When `DOEXEC_FAIL_ON` is `never`, GitLab sees a
-successful job while the report still shows failures.
+with docexec's result: `0` for pass/baselined/skip, `1` for a failed block,
+execution error, or stale baseline, and `2` for a configuration or parse
+error. When `DOEXEC_FAIL_ON` is `never`, GitLab sees a successful job while
+the report still shows failures.
 
 The template requires a Docker executor or another runner that can pull an OCI
 image. It waits for the command runner; it is not a security sandbox. See

@@ -7,7 +7,7 @@ from rich.console import Console
 from docexec.models import Report, ReportItem
 from docexec.report import tail_lines
 
-_COLORS = {"fail": "red", "skip": "yellow", "error": "magenta"}
+_COLORS = {"fail": "red", "skip": "yellow", "error": "magenta", "baselined": "cyan"}
 
 
 def _print_item(item: ReportItem, console: Console) -> None:
@@ -19,6 +19,8 @@ def _print_item(item: ReportItem, console: Console) -> None:
     )
     if result.message:
         console.print(f"  {result.message}")
+    if result.baseline is not None:
+        console.print(f"  baseline: {result.baseline.reason}")
     for failure in result.failures:
         console.print(f"  - {failure}")
     for label, output in (("stdout", result.stdout), ("stderr", result.stderr)):
@@ -33,12 +35,26 @@ def print_report(report: Report, console: Console) -> None:
     counts = report.counts()
     console.print(
         f"[bold]docexec[/bold] — 通过 {counts['pass']} · 失败 {counts['fail']} · "
-        f"跳过 {counts['skip']} · 错误 {counts['error']} · "
+        f"跳过 {counts['skip']} · 错误 {counts['error']} · 基线 {counts['baselined']} · "
+        f"忽略 {len(report.ignored_paths)} · "
         f"{report.duration_ms / 1000:.1f}s"
     )
     for item in report.items:
         if item.result.status != "pass":
             console.print()
             _print_item(item, console)
+    if report.baseline.stale:
+        console.print()
+        console.print("[red]过期基线条目:[/red]")
+        for entry in report.baseline.stale:
+            console.print(
+                f"  - {entry.file} ({entry.lang or '-'}) "
+                f"{entry.fingerprint[:19]}… #{entry.occurrence}: {entry.reason}"
+            )
+    if report.ignored_paths:
+        console.print()
+        console.print("[dim]忽略路径:[/dim]")
+        for ignored in report.ignored_paths:
+            console.print(f"  - {ignored.path} ({ignored.kind}; {ignored.pattern})")
     if not report.has_failures():
-        console.print("[green]OK: 所有文档命令通过或跳过[/green]")
+        console.print("[green]OK: 所有文档命令通过、命中基线或跳过[/green]")

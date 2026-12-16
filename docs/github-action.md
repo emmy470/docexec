@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: docexec
-        uses: emmy470/docexec@v0.4.0
+        uses: emmy470/docexec@v0.5.0
         with:
           paths: README.md,docs
           comment: true
@@ -44,14 +44,14 @@ Remove that permission and set `comment: false` if the job summary is enough.
 | `paths` | empty | Comma-separated files, directories, or glob patterns. Leave empty to use `docexec.toml` paths, or `README.md` when no config exists |
 | `config` | empty | Optional `docexec.toml` path inside the repository root |
 | `comment` | `true` | Create or update one PR report comment |
-| `fail_on` | `fail` | `fail` returns 1 when a block fails; `never` always returns 0 |
+| `fail_on` | `fail` | `fail` returns 1 for a failure, error, or stale baseline; `never` returns 0 for those results |
 | `python_version` | `3.11` | Python version used to run docexec |
 
 ## Outputs
 
 | Output | Description |
 | --- | --- |
-| `exit_code` | `0` pass, `1` failure, `2` config or parse error |
+| `exit_code` | `0` pass/baselined/skip, `1` failure/error/stale baseline, `2` config or parse error |
 | `report_path` | Absolute path to the Markdown report in `RUNNER_TEMP` |
 
 The report can be kept as a workflow artifact even when the check fails:

@@ -4,9 +4,9 @@
 targets below are rolling goals, not calendar guarantees. A release is marked
 complete only after the checks in [Quality gates](#quality-gates) pass.
 
-Current release: **v0.4.0** (2026-12-16). Native standalone programs, the
-cross-platform GitHub Action, GitLab CI, pre-commit, and a multi-architecture
-OCI image are published through their documented channels.
+Current release: **v0.5.0** (2026-12-16). Explicit baselines, auditable ignore
+rules, JSON report schema v2, a separate opt-in link checker, and documented
+extension boundaries build on the v0.4 CI ecosystem.
 
 ## Product principles
 
@@ -22,8 +22,8 @@ OCI image are published through their documented channels.
 
 | Interface | Current | Target |
 | --- | --- | --- |
-| Python package / `pipx` CLI | v0.4 | Primary distribution through v1.0 |
-| GitHub Action | v0.4 | Maintain the Python-backed v2 contract |
+| Python package / `pipx` CLI | v0.5 | Primary distribution through v1.0 |
+| GitHub Action | v0.5 | Maintain the Python-backed v2 contract |
 | Windows x86_64 standalone | Published in v0.3 | Maintain for supported releases |
 | Linux x86_64 standalone | Published in v0.3 | Maintain for supported releases |
 | macOS arm64 standalone | Published in v0.3 | Maintain for supported releases |
@@ -93,13 +93,20 @@ PowerShell, or `cmd.exe`; the shell is not bundled.
   sandbox.
 - Kept the CLI, exit codes, and report schema shared across every integration.
 
-### v0.5 — scale and extension points
+### v0.5 — scale and extension points (released 2026-12-16)
 
-- Add baseline and ignore policies that do not silently hide failures.
-- Stabilize the JSON schema and document compatibility rules.
-- Evaluate optional link checking as a separate capability, not a core
-  execution guarantee.
-- Define plugin boundaries only after the core contract is stable.
+- Added explicit failure baselines with stable fingerprints, occurrence
+  matching, stale-entry failures, and visible `baselined` results.
+- Made configured ignore rules auditable through `ignored_paths` in every
+  report instead of silently dropping files.
+- Stabilized JSON report schema version 2 with packaged schemas and documented
+  compatibility rules while retaining every version 1 field.
+- Added `docexec baseline` and `docexec links`; the link checker is separate
+  from `check`, offline by default, and requires explicit `--online` with
+  guarded remote requests.
+- Documented extension boundaries and kept dynamic plugin loading out of the
+  core until a versioned, opt-in security model is defined.
+- Added v0.4-to-v0.5 migration notes and a deterministic performance baseline.
 
 ### v1.0 — stable contract
 

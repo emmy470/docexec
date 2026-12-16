@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/emmy470/docexec/main/src/docexec/schemas/report-v2.schema.json",
+  "title": "docexec check JSON report v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "summary", "baseline", "ignored_paths", "blocks"],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pass",
+        "fail",
+        "skip",
+        "error",
+        "duration_ms",
+        "baselined",
+        "ignored_paths",
+        "stale_baseline"
+      ],
+      "properties": {
+        "pass": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "skip": { "type": "integer", "minimum": 0 },
+        "error": { "type": "integer", "minimum": 0 },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "baselined": { "type": "integer", "minimum": 0 },
+        "ignored_paths": { "type": "integer", "minimum": 0 },
+        "stale_baseline": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "loaded", "entries", "matched", "stale"],
+      "properties": {
+        "path": { "type": ["string", "null"] },
+        "loaded": { "type": "boolean" },
+        "entries": { "type": "integer", "minimum": 0 },
+        "matched": { "type": "integer", "minimum": 0 },
+        "stale": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/baseline_entry" }
+        }
+      }
+    },
+    "ignored_paths": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ignored_path" }
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "line",
+          "code_start_line",
+          "lang",
+          "code",
+          "directives",
+          "status",
+          "exit_code",
+          "duration_ms",
+          "stdout",
+          "stderr",
+          "failures",
+          "message",
+          "baseline"
+        ],
+        "properties": {
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 1 },
+          "code_start_line": { "type": "integer", "minimum": 1 },
+          "lang": { "type": "string" },
+          "code": { "type": "string" },
+          "directives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "value", "line"],
+              "properties": {
+                "name": { "type": "string" },
+                "value": { "type": "string" },
+                "line": { "type": "integer", "minimum": 1 }
+              }
+            }
+          },
+          "status": {
+            "enum": ["pass", "fail", "skip", "error", "baselined"]
+          },
+          "exit_code": { "type": ["integer", "null"] },
+          "duration_ms": { "type": "integer", "minimum": 0 },
+          "stdout": { "type": "string" },
+          "stderr": { "type": "string" },
+          "failures": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "message": { "type": "string" },
+          "baseline": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["fingerprint", "reason"],
+                "properties": {
+                  "fingerprint": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "reason": { "type": "string", "minLength": 1 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ignored_path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "kind", "pattern"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["file", "directory"] },
+        "pattern": { "type": "string", "minLength": 1 }
+      }
+    },
+    "baseline_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "lang", "fingerprint", "occurrence", "reason"],
+      "properties": {
+        "file": { "type": "string", "minLength": 1 },
+        "lang": { "type": "string" },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "occurrence": { "type": "integer", "minimum": 1 },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

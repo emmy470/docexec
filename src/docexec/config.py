@@ -10,7 +10,8 @@ from typing import Any
 DEFAULT_CONFIG_NAME = "docexec.toml"
 DEFAULT_PATHS = ("README.md",)
 DEFAULT_TIMEOUT_S = 60
-CONFIG_VERSION = 1
+CONFIG_VERSION = 2
+SUPPORTED_CONFIG_VERSIONS = {1, 2}
 
 
 class ConfigError(ValueError):
@@ -32,6 +33,7 @@ class Config:
     version: int = CONFIG_VERSION
     paths: tuple[str, ...] = DEFAULT_PATHS
     ignore: tuple[str, ...] = ()
+    baseline: str | None = None
     defaults: Defaults = field(default_factory=Defaults)
 
 
@@ -69,16 +71,32 @@ def _unknown_keys(value: dict[str, Any], allowed: set[str], *, field_name: str) 
 
 
 def _parse_config(raw: dict[str, Any]) -> Config:
-    _unknown_keys(raw, {"version", "paths", "ignore", "defaults"}, field_name="config")
-
     version = raw.get("version")
-    if isinstance(version, bool) or not isinstance(version, int) or version != CONFIG_VERSION:
-        raise ConfigError(f"version must be {CONFIG_VERSION}")
+    if (
+        isinstance(version, bool)
+        or not isinstance(version, int)
+        or version not in SUPPORTED_CONFIG_VERSIONS
+    ):
+        raise ConfigError("version must be 1 or 2")
+
+    allowed = {"version", "paths", "ignore", "defaults"}
+    _unknown_keys(raw, allowed | {"baseline"}, field_name="config")
+    if "baseline" in raw and version < 2:
+        raise ConfigError("baseline requires version = 2")
 
     paths = _string_list(raw.get("paths", list(DEFAULT_PATHS)), field_name="paths")
     if not paths:
         raise ConfigError("paths must contain at least one path")
     ignore = _string_list(raw.get("ignore", []), field_name="ignore")
+
+    baseline: str | None = None
+    if "baseline" in raw:
+        baseline_value = raw["baseline"]
+        if not isinstance(baseline_value, str):
+            raise ConfigError("baseline must be a relative file path")
+        baseline = _relative_pattern(baseline_value, field_name="baseline")
+        if any(char in baseline for char in "*?["):
+            raise ConfigError("baseline must be a concrete relative file path")
 
     defaults_raw = _table(raw.get("defaults", {}), field_name="defaults")
     _unknown_keys(defaults_raw, {"timeout", "python"}, field_name="defaults")
@@ -97,6 +115,7 @@ def _parse_config(raw: dict[str, Any]) -> Config:
         version=version,
         paths=paths,
         ignore=ignore,
+        baseline=baseline,
         defaults=Defaults(timeout=timeout, python=python),
     )
 

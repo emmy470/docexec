@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/emmy470/docexec/main/src/docexec/schemas/links-v1.schema.json",
+  "title": "docexec links JSON report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "summary", "ignored_paths", "links"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "fail", "skip", "ignored_paths", "duration_ms"],
+      "properties": {
+        "ok": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "skip": { "type": "integer", "minimum": 0 },
+        "ignored_paths": { "type": "integer", "minimum": 0 },
+        "duration_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ignored_paths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "kind", "pattern"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["file", "directory"] },
+          "pattern": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "line",
+          "target",
+          "kind",
+          "status",
+          "status_code",
+          "message"
+        ],
+        "properties": {
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 1 },
+          "target": { "type": "string" },
+          "kind": { "enum": ["local", "remote", "other"] },
+          "status": { "enum": ["ok", "fail", "skip"] },
+          "status_code": { "type": ["integer", "null"] },
+          "message": { "type": "string" }
+        }
+      }
+    }
+  }
+}

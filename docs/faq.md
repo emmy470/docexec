@@ -16,6 +16,12 @@ Add a skip directive before the block or in its first comment line:
 ```
 
 The report keeps the block and the reason visible instead of silently dropping it.
+For a known assertion failure that must be accepted temporarily, use an explicit
+baseline with a recorded reason; execution errors are never accepted and stale
+entries fail the default check. `docexec links` is a separate opt-in command:
+it checks local links by default, skips remote links unless `--online` is
+passed, and does not change the `check` report or exit-code contract. See
+[Failure baselines](baseline.md) and [Link checking](links.md).
 
 ## Can I require a secret without leaking it?
 

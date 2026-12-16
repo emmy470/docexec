@@ -68,6 +68,17 @@ them. The command can still open sockets without the directive.
 - Treat a documentation change like a code change. Review new commands,
   especially installers, shell pipelines, and commands that write files.
 
+## Baselines and ignore rules
+
+A baseline is an explicit allowlist for known assertion failures. It cannot
+suppress an execution error, invalid configuration, or parsing failure, and
+stale entries are reported and fail the default check. Review baseline changes
+like code changes; an accepted failure is still a broken documented command.
+
+Configured `ignore` patterns exclude documents from discovery and are shown in
+the report under `ignored_paths`. Do not use ignore rules to conceal failures
+without recording and reviewing why the path is outside the check.
+
 ## GitHub Actions notes
 
 The composite action runs a Python entry point in the workflow job and installs
@@ -112,9 +123,24 @@ runner rather than log masking alone.
 - A bind-mounted repository is still writable wherever the container user has
   permission. Mapping the caller's UID is a usability control, not sandboxing.
 
+## Link checking
+
+`docexec links` is separate from the command runner. Local checks read
+repository files; remote requests occur only with explicit `--online`.
+Online checks reject credentials in URLs and, by default, resolve every host
+(including redirects) and refuse private, loopback, link-local, multicast,
+reserved, unspecified, and IPv4-mapped private addresses. The explicit
+`--allow-private-network` option disables that address check for controlled
+intranet docs.
+
+This is a best-effort SSRF guard, not a network sandbox: DNS can change between
+validation and connection, and proxies can have a different network view. Do
+not enable online checks for untrusted documents in a runner that can reach
+sensitive internal services.
+
 ## Standalone artifacts
 
-The v0.4 Windows, Linux, and macOS archives bundle a Python runtime and
+The v0.5 Windows, Linux, and macOS archives bundle a Python runtime and
 docexec's dependencies, but they do not change the command-execution boundary.
 A documented command still runs as a child process with the current user's
 permissions.

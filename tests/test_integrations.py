@@ -39,7 +39,7 @@ def test_gitlab_template_runs_the_container_and_keeps_artifacts() -> None:
     payload = yaml.safe_load(path.read_text(encoding="utf-8"))
     job = payload["docexec"]
 
-    assert job["image"]["name"] == "ghcr.io/emmy470/docexec:v0.4.0"
+    assert job["image"]["name"] == "ghcr.io/emmy470/docexec:v0.5.0"
     assert job["image"]["entrypoint"] == [""]
     assert job["artifacts"]["when"] == "always"
     assert "${DOEXEC_REPORT}" in job["artifacts"]["paths"]

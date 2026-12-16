@@ -81,6 +81,10 @@ def test_relative_markdown_links_resolve() -> None:
         ROOT / "docs" / "gitlab-ci.md",
         ROOT / "docs" / "pre-commit.md",
         ROOT / "docs" / "container.md",
+        ROOT / "docs" / "baseline.md",
+        ROOT / "docs" / "links.md",
+        ROOT / "docs" / "extensions.md",
+        ROOT / "docs" / "performance.md",
     ]
     link_pattern = re.compile(r"\]\((?!https?://)([^)#]+\.md)(?:#[^)]*)?\)")
 
@@ -89,3 +93,13 @@ def test_relative_markdown_links_resolve() -> None:
             assert (source.parent / target).resolve().is_file(), (
                 f"broken link in {source.relative_to(ROOT)}: {target}"
             )
+
+
+def test_extension_and_link_docs_keep_their_boundaries_explicit() -> None:
+    extensions = read("docs/extensions.md")
+    links = read("docs/links.md")
+
+    assert "does not include a dynamic plugin loader" in extensions
+    assert "separate, opt-in capability" in links
+    assert "skipped by default" in links
+    assert "not a network sandbox" in links

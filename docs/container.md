@@ -13,7 +13,7 @@ their relative commands:
 docker run --rm \
   -v "$PWD:/work" \
   -w /work \
-  ghcr.io/emmy470/docexec:v0.4.0 \
+  ghcr.io/emmy470/docexec:v0.5.0 \
   check README.md docs
 ```
 
@@ -32,14 +32,14 @@ docker run --rm \
   --env HOME=/tmp \
   -v "$PWD:/work" \
   -w /work \
-  ghcr.io/emmy470/docexec:v0.4.0 \
+  ghcr.io/emmy470/docexec:v0.5.0 \
   check README.md docs
 ```
 
 ## Tags and platforms
 
-- `v0.4.0` is the immutable release tag recommended for CI.
-- `v0.4` follows patch releases in the 0.4 minor line.
+- `v0.5.0` is the immutable release tag recommended for CI.
+- `v0.5` follows patch releases in the 0.5 minor line.
 - `latest` follows the newest release.
 - `edge` follows the default branch and is not a release.
 
