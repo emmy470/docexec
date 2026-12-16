@@ -4,8 +4,9 @@
 targets below are rolling goals, not calendar guarantees. A release is marked
 complete only after the checks in [Quality gates](#quality-gates) pass.
 
-Current release: **v0.3.0** (2026-12-16). Native standalone programs are
-published for four targets; the next milestone is the CI ecosystem.
+Current release: **v0.4.0** (2026-12-16). Native standalone programs, the
+cross-platform GitHub Action, GitLab CI, pre-commit, and a multi-architecture
+OCI image are published through their documented channels.
 
 ## Product principles
 
@@ -21,15 +22,15 @@ published for four targets; the next milestone is the CI ecosystem.
 
 | Interface | Current | Target |
 | --- | --- | --- |
-| Python package / `pipx` CLI | v0.3 | Primary distribution through v1.0 |
-| GitHub Action | v0.3 | Hardened v2 in v0.4 |
+| Python package / `pipx` CLI | v0.4 | Primary distribution through v1.0 |
+| GitHub Action | v0.4 | Maintain the Python-backed v2 contract |
 | Windows x86_64 standalone | Published in v0.3 | Maintain for supported releases |
 | Linux x86_64 standalone | Published in v0.3 | Maintain for supported releases |
 | macOS arm64 standalone | Published in v0.3 | Maintain for supported releases |
 | macOS x86_64 standalone | Published in v0.3 | Maintain for supported releases |
-| GitLab CI template | Not published | v0.4 |
-| pre-commit hook | Not published | v0.4 |
-| OCI image | Not published | v0.4, optional |
+| GitLab CI template | Published in v0.4 | Maintain with the same report contract |
+| pre-commit hook | Published in v0.4 | Maintain changed-file behavior |
+| OCI image | Published in v0.4 for `linux/amd64` and `linux/arm64` | Maintain release tags and evidence |
 | Editor/LSP integration | Not planned as a prerequisite | Evaluate after v0.5 |
 
 The PyPI wheel is pure Python and can be installed on any supported Python
@@ -44,6 +45,8 @@ platform matrix below.
 | Windows x86_64 | Available | Available | Native `windows-latest` build, smoke, and archive round trip |
 | macOS arm64 | Available | Available | Native `macos-15` build, smoke, and archive round trip |
 | macOS x86_64 | Available through Python | Available | Native `macos-15-intel` build, smoke, and archive round trip |
+| OCI `linux/amd64` | Image available | Not applicable | Native build and container smoke |
+| OCI `linux/arm64` | Image available | Not applicable | Buildx build and QEMU container smoke |
 
 Standalone programs mean a packaged executable that does not require a
 separate Python installation. They still use the target system's `bash`,
@@ -77,13 +80,18 @@ PowerShell, or `cmd.exe`; the shell is not bundled.
 - Keep the artifacts unsigned and document the Windows SmartScreen and macOS
   Gatekeeper consequences.
 
-### v0.4 — CI ecosystem
+### v0.4 — CI ecosystem (released 2026-12-16)
 
-- Harden the GitHub Action and keep the report/comment contract stable.
-- Add a GitLab CI template and a pre-commit hook.
-- Evaluate an OCI image for reproducible runners; the image is not a
-  substitute for a security sandbox.
-- Keep one report schema across all integrations.
+- Replaced the Bash Action path with a Python runner that is self-tested on
+  Linux, Windows, and macOS.
+- Added `report_path`, REST-based pull-request comments, and non-fatal comment
+  warnings while preserving the existing input and exit-code contract.
+- Added a GitLab CI template with always-uploaded Markdown and error artifacts.
+- Added a pre-commit hook for changed Markdown, MDX, and RST files.
+- Published a non-root `linux/amd64` and `linux/arm64` OCI image with OCI
+  metadata, provenance, and an SBOM. The image is not described as a security
+  sandbox.
+- Kept the CLI, exit codes, and report schema shared across every integration.
 
 ### v0.5 — scale and extension points
 
@@ -110,7 +118,9 @@ A release is blocked when any of these are true:
 3. README, roadmap, security, or FAQ describes a capability that is not
    implemented.
 4. A standalone release is missing a required platform artifact or checksum.
-5. A P0 issue is open without a documented workaround.
+5. A tagged release does not publish both container architectures or either
+   release image tag fails its smoke check.
+6. A P0 issue is open without a documented workaround.
 
 ## Reporting and drift checks
 
@@ -122,7 +132,8 @@ A release is blocked when any of these are true:
 - The repository's `docs-drift` workflow executes synthetic examples and
   checks CLI/document contracts. The `platform-smoke` workflow records Python
   CLI evidence, and the `standalone` workflow records native packaged-program
-  evidence for all four targets.
+  evidence for all four targets. The `container` workflow records image
+  evidence for both Linux architectures before publication.
 
 ## Not planned
 

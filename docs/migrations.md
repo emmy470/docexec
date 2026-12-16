@@ -1,5 +1,32 @@
 # Migration notes
 
+## From 0.3.x to 0.4.0
+
+The configuration, annotation, CLI, exit-code, and JSON report contracts are
+unchanged. Version 0.4 adds CI entry points and changes how the GitHub Action
+publishes a pull-request report.
+
+### GitHub Action inputs remain compatible
+
+The `paths`, `config`, `comment`, `fail_on`, and `python_version` inputs keep
+their names and defaults. `exit_code` remains available, and the Action adds a
+`report_path` output. The implementation no longer requires Bash or `gh`.
+
+### Comment failures no longer replace the check result
+
+The Action creates or updates its report through the GitHub REST API. Existing
+report comments with the Action marker are updated instead of duplicated. A
+missing token, read-only fork token, or API failure now produces a warning;
+the documentation check still determines the step result.
+
+### New CI entry points use the same check contract
+
+The GitLab template, pre-commit hook, and OCI image call `docexec check` and
+use the same exit codes and report schema. The GitLab template pins the `v0.4.0`
+image and the hook pins the release through pre-commit's `rev`. The image is a
+Linux delivery environment, not a sandbox or a replacement for the runner's
+security controls.
+
 ## From 0.2.x to 0.3.0
 
 The configuration, annotation, CLI, exit-code, and JSON report contracts are

@@ -70,9 +70,10 @@ them. The command can still open sockets without the directive.
 
 ## GitHub Actions notes
 
-The composite action runs in the workflow job and installs the package before
-the check. The job's runner is the isolation boundary; docexec is only the
-command runner. For pull requests:
+The composite action runs a Python entry point in the workflow job and installs
+the package before the check. It does not depend on Bash or the `gh` CLI. The
+job's runner is the isolation boundary; docexec is only the command runner.
+For pull requests:
 
 ```yaml
 permissions:
@@ -85,9 +86,35 @@ the comment, remove that permission and set `comment: false`. Avoid
 `pull_request_target` for untrusted code unless you have separately designed a
 secure checkout and command boundary.
 
+The Action creates or updates one marker comment through the GitHub REST API.
+It only updates a marker comment authored by `github-actions[bot]`. A read-only
+fork token or an API failure produces a warning, not a different documentation
+result. The report remains in the job summary and `report_path` output. The
+Action removes `GITHUB_TOKEN` before starting the documentation check, so the
+comment credential is not part of the command runner's environment.
+
+A pull-request report comment is visible to the repository's readers. Captured
+stdout and stderr can contain secrets even when the command does not echo them
+intentionally. Keep credentials out of examples and rely on a disposable
+runner rather than log masking alone.
+
+## CI integration boundaries
+
+- The GitLab template runs the released image with a Docker-capable runner.
+  The GitLab runner, image registry, and repository permissions remain the
+  outer security boundary.
+- The pre-commit hook executes the same command runner with the developer's
+  current permissions. A local commit is not a disposable CI runner.
+- The OCI image runs as UID/GID `10001` and includes Bash, Git, Python, and CA
+  certificates. It does not disable networking, make the root filesystem
+  read-only, drop capabilities, or apply a seccomp profile. Callers must add
+  those controls when their threat model requires them.
+- A bind-mounted repository is still writable wherever the container user has
+  permission. Mapping the caller's UID is a usability control, not sandboxing.
+
 ## Standalone artifacts
 
-The v0.3 Windows, Linux, and macOS archives bundle a Python runtime and
+The v0.4 Windows, Linux, and macOS archives bundle a Python runtime and
 docexec's dependencies, but they do not change the command-execution boundary.
 A documented command still runs as a child process with the current user's
 permissions.

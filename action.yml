@@ -32,6 +32,9 @@ outputs:
   exit_code:
     description: docexec exit code (0 pass, 1 failure, 2 config or parse error)
     value: ${{ steps.check.outputs.exit_code }}
+  report_path:
+    description: Path to the generated Markdown report on the runner
+    value: ${{ steps.check.outputs.report_path }}
 
 runs:
   using: composite
@@ -42,58 +45,41 @@ runs:
         python-version: ${{ inputs.python_version }}
 
     - name: Install docexec
-      shell: bash
-      run: python -m pip install --disable-pip-version-check "${{ github.action_path }}"
+      shell: python
+      env:
+        DOEXEC_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        import os
+        import subprocess
+        import sys
+
+        subprocess.check_call(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "--disable-pip-version-check",
+                os.environ["DOEXEC_ACTION_PATH"],
+            ]
+        )
 
     - name: Run docexec
       id: check
-      shell: bash
+      shell: python
       env:
-        INPUT_PATHS: ${{ inputs.paths }}
-        INPUT_CONFIG: ${{ inputs.config }}
-        INPUT_FAIL_ON: ${{ inputs.fail_on }}
-        REPORT_PATH: ${{ runner.temp }}/docexec-report.md
-        STDERR_PATH: ${{ runner.temp }}/docexec-stderr.log
+        DOEXEC_ACTION_PATH: ${{ github.action_path }}
+        DOEXEC_PATHS: ${{ inputs.paths }}
+        DOEXEC_CONFIG: ${{ inputs.config }}
+        DOEXEC_COMMENT: ${{ inputs.comment }}
+        DOEXEC_FAIL_ON: ${{ inputs.fail_on }}
+        DOEXEC_PR_NUMBER: ${{ github.event.pull_request.number }}
+        GITHUB_TOKEN: ${{ github.token }}
       run: |
-        set +e
-        IFS=',' read -ra paths <<< "$INPUT_PATHS"
-        config_args=()
-        if [ -n "$INPUT_CONFIG" ]; then
-          config_args=(--config "$INPUT_CONFIG")
-        fi
-        docexec check "${paths[@]}" "${config_args[@]}" --format markdown --fail-on "$INPUT_FAIL_ON" \
-          > "$REPORT_PATH" 2> "$STDERR_PATH"
-        code=$?
-        set -e
-        if [ -s "$REPORT_PATH" ]; then
-          cat "$REPORT_PATH" >> "$GITHUB_STEP_SUMMARY"
-        fi
-        if [ -s "$STDERR_PATH" ]; then
-          cat "$STDERR_PATH" >&2
-        fi
-        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
-        exit 0
+        import os
+        import runpy
 
-    - name: Comment on pull request
-      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
-      shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
-        PR_NUMBER: ${{ github.event.pull_request.number }}
-        REPORT_PATH: ${{ runner.temp }}/docexec-report.md
-      run: |
-        if [ ! -s "$REPORT_PATH" ]; then
-          exit 0
-        fi
-        gh pr comment "$PR_NUMBER" --edit-last --body-file "$REPORT_PATH" \
-          || gh pr comment "$PR_NUMBER" --body-file "$REPORT_PATH"
-
-    - name: Propagate docexec result
-      shell: bash
-      env:
-        EXIT_CODE: ${{ steps.check.outputs.exit_code }}
-      run: |
-        if [ -z "$EXIT_CODE" ]; then
-          EXIT_CODE=2
-        fi
-        exit "$EXIT_CODE"
+        runpy.run_path(
+            os.path.join(os.environ["DOEXEC_ACTION_PATH"], "scripts", "github_action.py"),
+            run_name="__main__",
+        )

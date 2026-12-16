@@ -55,14 +55,14 @@ failure. Use `powershell` or `cmd` blocks when the command is platform-specific.
 
 ## Does `docexec init` modify files?
 
-No. Version 0.3 only prints suggested annotations. Review the suggestions and
+No. The current version only prints suggested annotations. Review the suggestions and
 apply them manually.
 
 ## How is this different from `doctest`, and which files are supported?
 
 `doctest` evaluates Python interactive examples. Docexec checks command-line
 documentation across shell languages and integrates the result into a CLI report
-or GitHub pull request check. Version 0.3 supports `.md`, `.mdx`, and `.rst`;
+or GitHub pull request check. The current version supports `.md`, `.mdx`, and `.rst`;
 RST uses `code` or `code-block` directives. The optional `docexec.toml`
 contract is documented in [Configuration](configuration.md).
 

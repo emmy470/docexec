@@ -77,6 +77,10 @@ def test_relative_markdown_links_resolve() -> None:
         ROOT / "docs" / "json-report.md",
         ROOT / "docs" / "exit-codes.md",
         ROOT / "docs" / "standalone.md",
+        ROOT / "docs" / "github-action.md",
+        ROOT / "docs" / "gitlab-ci.md",
+        ROOT / "docs" / "pre-commit.md",
+        ROOT / "docs" / "container.md",
     ]
     link_pattern = re.compile(r"\]\((?!https?://)([^)#]+\.md)(?:#[^)]*)?\)")
 

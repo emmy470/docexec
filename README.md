@@ -14,6 +14,7 @@
 [![CI](https://github.com/emmy470/docexec/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/emmy470/docexec/actions/workflows/ci.yml?query=branch%3Amain)
 [![PyPI](https://img.shields.io/pypi/v/docexec.svg)](https://pypi.org/project/docexec/)
 [![Standalone releases](https://img.shields.io/github/v/release/emmy470/docexec?label=standalone)](https://github.com/emmy470/docexec/releases/latest)
+[![Container](https://img.shields.io/badge/ghcr.io-docexec-2496ED.svg?logo=docker&logoColor=white)](https://github.com/emmy470/docexec/pkgs/container/docexec)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![License MIT](https://img.shields.io/badge/License-MIT-20765C.svg)](https://github.com/emmy470/docexec/blob/main/LICENSE)
 
@@ -39,7 +40,7 @@ docexec --version
 uv tool install docexec
 ```
 
-`v0.3` 同时提供无需安装 Python 的独立程序：
+当前版本同时提供无需安装 Python 的独立程序：
 
 - Windows x86_64
 - Linux x86_64
@@ -95,7 +96,7 @@ docexec init README.md
 | `docexec list [PATHS...]` | 列出命令块、语言、行号与已解析的注解 |
 | `docexec --help` | 查看命令与参数 |
 
-`v0.3` 支持在仓库根目录放置 `docexec.toml`，用版本化配置声明默认路径、忽略规则、超时和 Python 解释器：
+当前版本支持在仓库根目录放置 `docexec.toml`，用版本化配置声明默认路径、忽略规则、超时和 Python 解释器：
 
 ```toml
 version = 1
@@ -175,14 +176,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v0.3.0
+      - uses: emmy470/docexec@v0.4.0
         with:
           paths: README.md,docs
           comment: true
           fail_on: fail
 ```
 
-`comment: true` 会在 PR 中创建或更新报告评论；不需要评论时去掉 `pull-requests: write` 权限并把 `comment` 设为 `false`。[Action 文档](docs/github-action.md)
+Action 以 Python 实现，不依赖 Bash 或 `gh`，自测覆盖 Linux、Windows 与 macOS。`comment: true` 会通过 GitHub REST API 创建或更新唯一一条报告评论；评论失败只告警，不会覆盖文档检查结果。不需要评论时去掉 `pull-requests: write` 权限并把 `comment` 设为 `false`。[Action 文档](docs/github-action.md)
+
+同一套检查也可接入其他入口：
+
+| 入口 | 用途 | 文档 |
+| --- | --- | --- |
+| GitHub Actions | Job Summary、PR 报告评论与退出码传播 | [GitHub Action](docs/github-action.md) |
+| GitLab CI | merge request/default branch 检查与 Markdown 报告制品 | [GitLab CI](docs/gitlab-ci.md) |
+| pre-commit | 提交前检查变更的 Markdown/MDX/RST 文件 | [pre-commit](docs/pre-commit.md) |
+| OCI 镜像 | 可复现的 Linux `amd64`/`arm64` 执行环境 | [OCI 镜像](docs/container.md) |
 
 默认不会把整个宿主环境复制给子进程，只透传白名单变量和显式 `require-env` 的变量；需要联网的块可声明 `allow-network`，它只会关闭默认的 `NO_PROXY=*` 处理，不会复制父进程的代理变量，也不会开放网络。这不是网络或文件系统沙箱：普通块仍可直接联网，也能按当前进程权限读写文件。依赖外网时建议使用一次性 runner，并配合 `skip-reason` 或 mock。
 
@@ -206,7 +216,7 @@ jobs:
 2. **能跑 Windows 命令吗？** 支持 `powershell` 与 `cmd` 语言块；Windows 下缺少 bash 时会跳过并提示。
 3. **会执行危险命令吗？** 会。docexec 执行的是文档里的真实命令，不是沙箱。它会缩小环境变量范围并默认清理代理配置，但不能限制文件读写、网络连接或子进程权限；请只在可信仓库和一次性 CI runner 中运行。
 4. **和 doctest 有什么区别？** doctest 检查 Python 交互示例；docexec 面向 README、部署文档和多语言命令行示例。
-5. **支持哪些文件？** v0.3 支持 `.md`、`.mdx` 与 `.rst`。`python` 代码块会交给选定 Python 解释器执行；如果文档写的是 shell 命令，请使用 `bash`/`shell` 标签。
+5. **支持哪些文件？** 当前版本支持 `.md`、`.mdx` 与 `.rst`。`python` 代码块会交给选定 Python 解释器执行；如果文档写的是 shell 命令，请使用 `bash`/`shell` 标签。
 6. **独立程序需要 Python 吗？** 启动和执行 shell 块不需要；`python` 代码块仍查找目标系统 `PATH` 中的 `python3` 或 `python`。独立程序未签名，系统可能显示安全警告，请先用发布页的 `SHA256SUMS` 校验。
 
 配置格式与校验规则见 [配置契约](docs/configuration.md)，升级差异见 [迁移说明](docs/migrations.md)，JSON 字段见 [报告格式](docs/json-report.md)，独立程序见 [独立程序说明](docs/standalone.md)。更多边界与安全说明见 [安全边界](docs/security.md) 与 [FAQ](docs/faq.md)。
@@ -218,7 +228,7 @@ jobs:
 - v0.1：Markdown/MDX 代码块执行、断言、GitHub Action 与 PR 评论
 - v0.2：稳定配置契约、Python 块原生执行、`.rst`、稳定 JSON 字段与三平台 CLI smoke
 - v0.3：Windows/Linux/macOS 四平台独立程序、校验清单与原生 runner smoke
-- v0.4：GitLab CI、pre-commit、OCI 镜像与 Action 加固
+- v0.4：GitLab CI、pre-commit、多架构 OCI 镜像与跨平台 Action 加固
 - v1.0：稳定配置/报告 schema、签名产物与完整兼容性承诺
 
 ## 许可、贡献与中文文档

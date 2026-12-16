@@ -40,3 +40,32 @@ def test_standalone_workflows_build_every_native_target() -> None:
         assert "scripts/build_standalone.py" in workflow
     assert "scripts/merge_release_assets.py" in standalone
     assert "pattern: standalone-*" in release
+
+
+def test_ci_ecosystem_workflows_and_packages_are_wired() -> None:
+    container = (ROOT / ".github" / "workflows" / "container.yml").read_text(encoding="utf-8")
+    action = (ROOT / "action.yml").read_text(encoding="utf-8")
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme_en = (ROOT / "README.en.md").read_text(encoding="utf-8")
+    action_doc = (ROOT / "docs" / "github-action.md").read_text(encoding="utf-8")
+    pre_commit_doc = (ROOT / "docs" / "pre-commit.md").read_text(encoding="utf-8")
+    container_doc = (ROOT / "docs" / "container.md").read_text(encoding="utf-8")
+    gitlab = (ROOT / "templates" / "gitlab" / "docexec.gitlab-ci.yml").read_text(encoding="utf-8")
+
+    assert "linux/amd64,linux/arm64" in container
+    assert "packages: write" in container
+    assert "ghcr.io/emmy470/docexec" in container
+    assert "shell: python" in action
+    assert '"scripts", "github_action.py"' in action
+    assert "report_path" in action
+    assert f"@v{__version__}" in readme
+    assert f"@v{__version__}" in readme_en
+    assert f"@v{__version__}" in action_doc
+    assert f"rev: v{__version__}" in pre_commit_doc
+    assert f"docexec:v{__version__}" in container_doc
+    assert f"docexec:v{__version__}" in gitlab
+    assert f"ARG DOEXEC_VERSION={__version__}" in dockerfile
+    for packaged in (".pre-commit-hooks.yaml", "templates", "Dockerfile", ".dockerignore"):
+        assert packaged in pyproject

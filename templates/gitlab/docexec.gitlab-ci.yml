@@ -1,0 +1,41 @@
+docexec:
+  stage: test
+  image:
+    name: ghcr.io/emmy470/docexec:v0.4.0
+    entrypoint: [""]
+  interruptible: true
+  timeout: 15m
+  variables:
+    DOEXEC_PATHS: "README.md docs"
+    DOEXEC_CONFIG: ""
+    DOEXEC_FAIL_ON: "fail"
+    DOEXEC_REPORT: "docexec-report.md"
+    DOEXEC_ERROR_LOG: "docexec-error.log"
+  script:
+    - |
+      status=0
+      if [ -n "${DOEXEC_CONFIG}" ]; then
+        docexec check ${DOEXEC_PATHS} \
+          --config "${DOEXEC_CONFIG}" \
+          --format markdown \
+          --fail-on "${DOEXEC_FAIL_ON}" \
+          > "${DOEXEC_REPORT}" 2> "${DOEXEC_ERROR_LOG}" || status=$?
+      else
+        docexec check ${DOEXEC_PATHS} \
+          --format markdown \
+          --fail-on "${DOEXEC_FAIL_ON}" \
+          > "${DOEXEC_REPORT}" 2> "${DOEXEC_ERROR_LOG}" || status=$?
+      fi
+      cat "${DOEXEC_REPORT}"
+      cat "${DOEXEC_ERROR_LOG}" >&2
+      exit "${status}"
+  artifacts:
+    when: always
+    expose_as: "docexec report"
+    paths:
+      - "${DOEXEC_REPORT}"
+      - "${DOEXEC_ERROR_LOG}"
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
