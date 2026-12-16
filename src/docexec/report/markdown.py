@@ -24,10 +24,12 @@ def _render_failure(item: ReportItem) -> list[str]:
     ]
     for failure in result.failures:
         lines.append(f"- {failure}")
-    output = result.stdout or result.stderr
-    tail = tail_lines(output, 20)
-    if tail:
-        lines.extend(["", "```text", tail, "```"])
+    if result.message and not result.failures:
+        lines.append(f"- {result.message}")
+    for label, output in (("stdout", result.stdout), ("stderr", result.stderr)):
+        tail = tail_lines(output, 20)
+        if tail:
+            lines.extend(["", f"```text\n{label}:\n{tail}\n```"])
     return lines
 
 
@@ -38,7 +40,8 @@ def render_markdown(report: Report) -> str:
         "## docexec — 文档命令可执行性",
         "",
         f"✅ {counts['pass']} blocks passed　❌ {counts['fail']} failed　"
-        f"⏭️ {counts['skip']} skipped　⏱️ {report.duration_ms / 1000:.1f}s",
+        f"⏭️ {counts['skip']} skipped　⚠️ {counts['error']} errors　"
+        f"⏱️ {report.duration_ms / 1000:.1f}s",
     ]
     failures = [item for item in report.items if item.result.status in {"fail", "error"}]
     for item in failures:

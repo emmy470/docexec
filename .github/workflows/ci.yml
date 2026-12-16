@@ -60,5 +60,6 @@ jobs:
           python -m build
           python -m venv "$RUNNER_TEMP/docexec-wheel"
           "$RUNNER_TEMP/docexec-wheel/bin/python" -m pip install --disable-pip-version-check dist/*.whl
-          test "$("$RUNNER_TEMP/docexec-wheel/bin/docexec" --version)" = "docexec 0.1.0"
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          test "$("$RUNNER_TEMP/docexec-wheel/bin/docexec" --version)" = "docexec $version"
           "$RUNNER_TEMP/docexec-wheel/bin/docexec" --help

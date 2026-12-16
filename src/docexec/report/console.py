@@ -21,10 +21,11 @@ def _print_item(item: ReportItem, console: Console) -> None:
         console.print(f"  {result.message}")
     for failure in result.failures:
         console.print(f"  - {failure}")
-    output = result.stdout or result.stderr
-    tail = tail_lines(output, 12)
-    if tail:
-        console.print(tail, markup=False, style="dim")
+    for label, output in (("stdout", result.stdout), ("stderr", result.stderr)):
+        tail = tail_lines(output, 12)
+        if tail:
+            console.print(f"[dim]{label}:[/dim]")
+            console.print(tail, markup=False, style="dim")
 
 
 def print_report(report: Report, console: Console) -> None:

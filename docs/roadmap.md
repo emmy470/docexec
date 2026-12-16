@@ -4,7 +4,7 @@
 targets below are rolling goals, not calendar guarantees. A release is marked
 complete only after the checks in [Quality gates](#quality-gates) pass.
 
-Current release: **v0.1.0** (2026-12-15). The first goal is to make the core
+Current release: **v0.1.1** (2026-12-16). The first goal is to make the core
 command runner trustworthy across platforms before adding more integrations.
 
 ## Product principles

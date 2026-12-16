@@ -49,6 +49,34 @@ def make_report() -> Report:
     )
 
 
+def make_error_report() -> Report:
+    block = DocBlock(
+        file="README.md",
+        line=12,
+        lang="bash",
+        code="pwd\n",
+        code_start_line=13,
+    )
+    return Report(
+        items=[
+            ReportItem(
+                block=block,
+                result=BlockResult(
+                    file="README.md",
+                    line=12,
+                    status="error",
+                    exit_code=None,
+                    duration_ms=5,
+                    stdout="before\n",
+                    stderr="fatal: cannot enter cwd\n",
+                    message="cwd does not exist: missing-dir",
+                ),
+            )
+        ],
+        duration_ms=5,
+    )
+
+
 def test_json_report_contains_summary_and_blocks() -> None:
     payload = json.loads(render_json(make_report()))
 
@@ -85,6 +113,25 @@ def test_console_report_shows_non_passing_blocks() -> None:
     assert "失败 1" in text
     assert "README.md:8" in text
     assert "expected exit code 0, got 1" in text
+
+
+def test_error_report_shows_message_and_both_streams() -> None:
+    markdown = render_markdown(make_error_report())
+    buffer = StringIO()
+    console = Console(file=buffer, force_terminal=False, width=120)
+
+    print_report(make_error_report(), console)
+    text = buffer.getvalue()
+
+    assert "cwd does not exist: missing-dir" in markdown
+    assert "stdout:\nbefore" in markdown
+    assert "stderr:\nfatal: cannot enter cwd" in markdown
+    assert "⚠️ 1 errors" in markdown
+    assert "stdout:" in text
+    assert "stderr:" in text
+    assert "before" in text
+    assert "fatal: cannot enter cwd" in text
+    assert "cwd does not exist: missing-dir" in text
 
 
 def test_tail_lines_keeps_the_end() -> None:

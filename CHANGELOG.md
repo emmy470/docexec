@@ -4,7 +4,7 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.1] - 2026-12-16
 
 ### Added
 
@@ -14,6 +14,13 @@ All notable changes to `docexec` are documented here. The format follows
   documentation drift.
 - Documentation drift and native-platform smoke workflows, plus contract tests
   for documented commands, versions, and roadmap targets.
+
+### Fixed
+
+- Terminal and Markdown reports now show stdout and stderr separately, so a
+  failure in one stream is not hidden by output from the other.
+- Markdown reports now include the diagnostic message for execution errors
+  such as an invalid `cwd`, and report the error count in the summary.
 
 ## [0.1.0] - 2026-12-15
 
