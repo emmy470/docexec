@@ -14,7 +14,8 @@ from rich.console import Console
 from rich.table import Table
 
 from docexec import __version__
-from docexec.models import DocBlock, Report, ReportItem
+from docexec.config import Config, ConfigError, load_config
+from docexec.models import BlockResult, DocBlock, Report, ReportItem
 from docexec.parser import parse_document
 from docexec.parser.directives import DirectiveError
 from docexec.parser.filters import discover_documents
@@ -24,7 +25,6 @@ from docexec.report.markdown import render_markdown
 from docexec.runner.pipeline import run_block
 from docexec.runner.shell import SUPPORTED_LANGS
 
-DEFAULT_PATHS = ("README.md",)
 FORMATS = {"text", "json", "markdown"}
 FAIL_ON = {"fail", "never"}
 
@@ -55,15 +55,19 @@ def _root(
     """Validate the commands that live in README and docs."""
 
 
-def _selected_paths(paths: list[str] | None) -> list[str]:
-    return list(paths) if paths else list(DEFAULT_PATHS)
+def _selected_paths(paths: list[str] | None, config: Config) -> list[str]:
+    return list(paths) if paths else list(config.paths)
 
 
-def _load_blocks(paths: list[str], root: Path) -> list[DocBlock]:
+def _load_blocks(paths: list[str], root: Path, config: Config) -> list[DocBlock]:
     blocks: list[DocBlock] = []
-    for document in discover_documents(paths, root=root):
+    for document in discover_documents(paths, root=root, ignore=config.ignore):
         blocks.extend(parse_document(document, root=root))
     return blocks
+
+
+def _load_config(config_path: str | None, root: Path) -> Config:
+    return load_config(Path(config_path) if config_path else None, root=root)
 
 
 def _fail(message: str) -> NoReturn:
@@ -74,9 +78,15 @@ def _fail(message: str) -> NoReturn:
 @app.command()
 def check(
     paths: list[str] | None = typer.Argument(None, help="Files, directories, or glob patterns."),
+    config_path: str | None = typer.Option(
+        None, "--config", help="Path to docexec.toml; defaults to the repository root."
+    ),
     output_format: str = typer.Option("text", "--format", help="text, json, or markdown."),
     jobs: int = typer.Option(1, "--jobs", "-j", help="Number of parallel workers."),
     fail_on: str = typer.Option("fail", "--fail-on", help="fail or never."),
+    python_executable: str | None = typer.Option(
+        None, "--python", help="Python interpreter for native python blocks."
+    ),
 ) -> None:
     """Extract documented commands, run them, and assert the results."""
     if output_format not in FORMATS:
@@ -88,16 +98,27 @@ def check(
 
     root = Path.cwd()
     try:
-        blocks = _load_blocks(_selected_paths(paths), root)
-    except (DirectiveError, OSError, ValueError) as exc:
+        config = _load_config(config_path, root)
+        blocks = _load_blocks(_selected_paths(paths, config), root, config)
+    except (ConfigError, DirectiveError, OSError, ValueError) as exc:
         _fail(str(exc))
 
     started = time.perf_counter()
+    selected_python = python_executable or config.defaults.python or None
+
+    def run(block: DocBlock) -> BlockResult:
+        return run_block(
+            block,
+            root=root,
+            default_timeout_s=config.defaults.timeout,
+            python_executable=selected_python,
+        )
+
     if jobs == 1:
-        results = [run_block(block, root=root) for block in blocks]
+        results = [run(block) for block in blocks]
     else:
         with ThreadPoolExecutor(max_workers=jobs) as pool:
-            results = list(pool.map(lambda block: run_block(block, root=root), blocks))
+            results = list(pool.map(run, blocks))
     duration_ms = int((time.perf_counter() - started) * 1000)
 
     report = Report(
@@ -122,12 +143,16 @@ def check(
 @app.command("list")
 def list_blocks(
     paths: list[str] | None = typer.Argument(None, help="Files, directories, or glob patterns."),
+    config_path: str | None = typer.Option(
+        None, "--config", help="Path to docexec.toml; defaults to the repository root."
+    ),
 ) -> None:
     """List documented command blocks and their parsed directives."""
     root = Path.cwd()
     try:
-        blocks = _load_blocks(_selected_paths(paths), root)
-    except (DirectiveError, OSError, ValueError) as exc:
+        config = _load_config(config_path, root)
+        blocks = _load_blocks(_selected_paths(paths, config), root, config)
+    except (ConfigError, DirectiveError, OSError, ValueError) as exc:
         _fail(str(exc))
 
     table = Table(title="docexec blocks")
@@ -150,14 +175,18 @@ def list_blocks(
 @app.command()
 def init(
     paths: list[str] | None = typer.Argument(None, help="Files, directories, or glob patterns."),
+    config_path: str | None = typer.Option(
+        None, "--config", help="Path to docexec.toml; defaults to the repository root."
+    ),
     dry_run: bool = typer.Option(False, "--dry-run", help="Only print suggestions."),
 ) -> None:
     """Suggest annotations for documented commands without editing files."""
     del dry_run
     root = Path.cwd()
     try:
-        blocks = _load_blocks(_selected_paths(paths), root)
-    except (DirectiveError, OSError, ValueError) as exc:
+        config = _load_config(config_path, root)
+        blocks = _load_blocks(_selected_paths(paths, config), root, config)
+    except (ConfigError, DirectiveError, OSError, ValueError) as exc:
         _fail(str(exc))
 
     suggestions = 0

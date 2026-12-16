@@ -171,6 +171,19 @@ def test_unsupported_language_is_skipped() -> None:
     assert "unsupported language" in result.message
 
 
+def test_python_block_runs_with_a_python_interpreter() -> None:
+    block = make_block(
+        "import sys\nprint(sys.version_info.major)\n",
+        lang="python",
+        directives=(("stdout-contains", "3"),),
+    )
+
+    result = run_block(block, root=ROOT, base_env=BASE_ENV)
+
+    assert result.status == "pass"
+    assert result.stdout.strip() == "3"
+
+
 def test_cwd_outside_root_is_an_error() -> None:
     block = make_block("pwd", directives=(("cwd", ".."),))
 

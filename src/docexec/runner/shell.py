@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 from pathlib import Path
 
-_BASH_LANGS = {"bash", "sh", "shell", "console", "python"}
+_BASH_LANGS = {"bash", "sh", "shell", "console"}
 _POWERSHELL_LANGS = {"powershell", "pwsh"}
 _CMD_LANGS = {"cmd", "bat"}
-SUPPORTED_LANGS = frozenset(_BASH_LANGS | _POWERSHELL_LANGS | _CMD_LANGS)
+_PYTHON_LANGS = {"python"}
+SUPPORTED_LANGS = frozenset(_BASH_LANGS | _POWERSHELL_LANGS | _CMD_LANGS | _PYTHON_LANGS)
 
 
 def _find_bash() -> str | None:
@@ -43,7 +45,23 @@ def _find_cmd() -> str | None:
     return shutil.which("cmd")
 
 
-def build_command(lang: str, code: str) -> tuple[list[str] | None, str]:
+def _find_python(executable: str | None = None) -> str | None:
+    if executable:
+        candidate = Path(executable).expanduser()
+        if candidate.is_file():
+            return str(candidate)
+        found = shutil.which(executable)
+        if found is not None:
+            return found
+        return None
+    if Path(sys.executable).is_file():
+        return sys.executable
+    return shutil.which("python")
+
+
+def build_command(
+    lang: str, code: str, *, python_executable: str | None = None
+) -> tuple[list[str] | None, str]:
     """Return the argv for a block, or None plus the reason it is skipped."""
     normalized = lang.lower()
     if normalized in _BASH_LANGS:
@@ -61,6 +79,11 @@ def build_command(lang: str, code: str) -> tuple[list[str] | None, str]:
         if cmd is None:
             return None, "cmd.exe is not available on this system"
         return [cmd, "/d", "/s", "/c", code], ""
+    if normalized in _PYTHON_LANGS:
+        python = _find_python(python_executable)
+        if python is None:
+            return None, f"Python interpreter is not available: {python_executable or 'python'}"
+        return [python, "-c", code], ""
     if not normalized:
         return None, "missing language tag"
     return None, f"unsupported language '{lang}'"

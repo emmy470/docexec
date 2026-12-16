@@ -1,3 +1,8 @@
+<p align="right">
+  <a href="https://github.com/emmy470/docexec/blob/main/README.md">简体中文</a> |
+  <a href="https://github.com/emmy470/docexec/blob/main/README.en.md">English</a>
+</p>
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/emmy470/docexec/main/assets/logo.svg" width="104" alt="docexec logo">
 </p>
@@ -75,12 +80,24 @@ docexec init README.md
 
 | 命令 | 用途 |
 | --- | --- |
-| `docexec check [PATHS...]` | 抽取、执行并断言文档中的命令块。支持 `--format`、`--jobs` 和 `--fail-on` |
+| `docexec check [PATHS...]` | 抽取、执行并断言文档中的命令块。支持 `--format`、`--jobs`、`--fail-on`、`--config` 和 `--python` |
 | `docexec init [PATHS...]` | 扫描文档并打印建议注解，不写入文件 |
 | `docexec list [PATHS...]` | 列出命令块、语言、行号与已解析的注解 |
 | `docexec --help` | 查看命令与参数 |
 
-三个合成示例位于 `examples/`：CLI 工具、Python 库、运维文档。运维文档中故意保留了一条失效命令和一个缺失工具，用于演示拦截效果。
+`v0.2` 支持在仓库根目录放置 `docexec.toml`，用版本化配置声明默认路径、忽略规则、超时和 Python 解释器：
+
+```toml
+version = 1
+paths = ["README.md", "docs"]
+ignore = ["docs/generated/**"]
+
+[defaults]
+timeout = 60
+python = "python3"
+```
+
+合成示例位于 `examples/`：CLI 工具、Python 库、Python 原生代码块、RST 文档和运维文档。运维文档中故意保留了一条失效命令和一个缺失工具，用于演示拦截效果。
 
 ```shell
 docexec check examples/cli-tool/README.md examples/python-lib/README.md
@@ -129,7 +146,7 @@ mytool --help
 | `allow-network` | 声明该块依赖网络；关闭默认的 `NO_PROXY=*` 处理，但不会创建或隔离网络 |
 | `check-exists <cmd>` | 只检查命令是否在 `PATH` 中可用 |
 
-支持 `bash`、`sh`、`shell`、`console`、`python`、`powershell` 和 `cmd` 语言标签。未注解的命令块按默认规则执行，期望退出码为 `0`。
+支持 `bash`、`sh`、`shell`、`console`、`python`、`powershell`、`pwsh`、`cmd` 和 `bat` 语言标签。`python` 块交给选定的 Python 解释器执行；未注解的命令块按默认规则执行，期望退出码为 `0`。
 
 ## CI 集成
 
@@ -148,7 +165,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v0.1
+      - uses: emmy470/docexec@v0.2.0
         with:
           paths: README.md,docs
           comment: true
@@ -179,16 +196,16 @@ jobs:
 2. **能跑 Windows 命令吗？** 支持 `powershell` 与 `cmd` 语言块；Windows 下缺少 bash 时会跳过并提示。
 3. **会执行危险命令吗？** 会。docexec 执行的是文档里的真实命令，不是沙箱。它会缩小环境变量范围并默认清理代理配置，但不能限制文件读写、网络连接或子进程权限；请只在可信仓库和一次性 CI runner 中运行。
 4. **和 doctest 有什么区别？** doctest 检查 Python 交互示例；docexec 面向 README、部署文档和多语言命令行示例。
-5. **支持哪些文件？** v0.1 支持 `.md` 与 `.mdx`，`.rst` 在后续版本提供。
+5. **支持哪些文件？** v0.2 支持 `.md`、`.mdx` 与 `.rst`。`python` 代码块会交给选定 Python 解释器执行；如果文档写的是 shell 命令，请使用 `bash`/`shell` 标签。
 
-更多边界与安全说明见 [安全边界](docs/security.md) 与 [FAQ](docs/faq.md)。
+配置格式与校验规则见 [配置契约](docs/configuration.md)，升级差异见 [迁移说明](docs/migrations.md)，JSON 字段见 [报告格式](docs/json-report.md)。更多边界与安全说明见 [安全边界](docs/security.md) 与 [FAQ](docs/faq.md)。
 
 ## 路线图
 
 完整路线图、平台矩阵和发布门禁见 [docs/roadmap.md](docs/roadmap.md)。
 
 - v0.1：Markdown/MDX 代码块执行、断言、GitHub Action 与 PR 评论
-- v0.2：稳定配置契约、Python 块原生执行、`.rst` 与三平台 CLI smoke
+- v0.2：稳定配置契约、Python 块原生执行、`.rst`、稳定 JSON 字段与三平台 CLI smoke
 - v0.3：Windows/Linux/macOS 独立程序与校验清单
 - v0.4：GitLab CI、pre-commit、OCI 镜像与 Action 加固
 - v1.0：稳定配置/报告 schema、签名产物与完整兼容性承诺

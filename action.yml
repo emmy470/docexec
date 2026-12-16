@@ -8,9 +8,13 @@ branding:
 
 inputs:
   paths:
-    description: Comma-separated files, directories, or glob patterns
+    description: Comma-separated files, directories, or glob patterns; leave empty to use config or README.md
     required: false
-    default: README.md
+    default: ""
+  config:
+    description: Optional path to docexec.toml inside the repository root
+    required: false
+    default: ""
   comment:
     description: Post or update the report as a pull request comment
     required: false
@@ -46,13 +50,18 @@ runs:
       shell: bash
       env:
         INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_CONFIG: ${{ inputs.config }}
         INPUT_FAIL_ON: ${{ inputs.fail_on }}
         REPORT_PATH: ${{ runner.temp }}/docexec-report.md
         STDERR_PATH: ${{ runner.temp }}/docexec-stderr.log
       run: |
         set +e
         IFS=',' read -ra paths <<< "$INPUT_PATHS"
-        docexec check "${paths[@]}" --format markdown --fail-on "$INPUT_FAIL_ON" \
+        config_args=()
+        if [ -n "$INPUT_CONFIG" ]; then
+          config_args=(--config "$INPUT_CONFIG")
+        fi
+        docexec check "${paths[@]}" "${config_args[@]}" --format markdown --fail-on "$INPUT_FAIL_ON" \
           > "$REPORT_PATH" 2> "$STDERR_PATH"
         code=$?
         set -e

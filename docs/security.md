@@ -9,8 +9,9 @@ would trust in a local shell or CI job.
 
 - It selects an interpreter from the block language and runs the block as a
   real child process.
-- It reads commands from Markdown and MDX, reports the source file and fence
-  line, and applies assertions to the exit code and captured output.
+- It reads commands from Markdown, MDX, and RST, reports the source file and
+  fence/directive line, and applies assertions to the exit code and captured
+  output.
 - It starts the process with a reduced environment. The baseline allowlist is
   `PATH`, `HOME`, `LANG`, `LC_ALL`, `CI`, `GITHUB_*`, `RUNNER_*`, and the
   Windows runtime variables needed to start a process. `require-env` adds

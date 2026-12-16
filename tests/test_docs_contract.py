@@ -30,7 +30,10 @@ def test_readme_and_docs_use_registered_commands() -> None:
     registered = set(get_command(app).commands)
     sources = [
         ROOT / "README.md",
+        ROOT / "README.en.md",
         ROOT / "docs" / "github-action.md",
+        ROOT / "docs" / "configuration.md",
+        ROOT / "docs" / "migrations.md",
         ROOT / "docs" / "issue-triage.md",
     ]
 
@@ -47,6 +50,7 @@ def test_roadmap_names_target_platforms_and_channels() -> None:
         "macOS arm64",
         "macOS x86_64",
         "v0.3",
+        "v0.2",
         "GitHub Action",
         "GitLab CI",
     ):
@@ -71,9 +75,23 @@ def test_drift_and_platform_workflows_are_present() -> None:
     platform = (ROOT / ".github" / "workflows" / "platform-smoke.yml").read_text(encoding="utf-8")
 
     assert "docexec check examples/cli-tool/README.md" in drift
+    assert "examples/python-native/README.md" in drift
+    assert "examples/rst-guide/guide.rst" in drift
     assert "examples/ops-docs/README.md" in drift
     assert "tests/test_docs_contract.py" in drift
     for runner in ("ubuntu-latest", "windows-latest", "macos-latest"):
         assert runner in platform
     assert "docexec --version" in platform
     assert "docexec --help" in platform
+
+
+def test_configuration_and_report_contracts_are_documented() -> None:
+    config = (ROOT / "docs" / "configuration.md").read_text(encoding="utf-8")
+    report = (ROOT / "docs" / "json-report.md").read_text(encoding="utf-8")
+    migration = (ROOT / "docs" / "migrations.md").read_text(encoding="utf-8")
+
+    for key in ("version", "paths", "ignore", "timeout", "python"):
+        assert f"`{key}`" in config
+    assert "schema_version" in report
+    assert "code_start_line" in report
+    assert "python` blocks now run" in migration

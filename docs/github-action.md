@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v0.1
+      - uses: emmy470/docexec@v0.2.0
         with:
           paths: README.md,docs
           comment: true
@@ -34,7 +34,8 @@ available in the job summary.
 
 | Input | Default | Description |
 | --- | --- | --- |
-| `paths` | `README.md` | Comma-separated files, directories, or glob patterns |
+| `paths` | empty | Comma-separated files, directories, or glob patterns. Leave empty to use `docexec.toml` paths, or `README.md` when no config exists |
+| `config` | empty | Optional `docexec.toml` path inside the repository root |
 | `comment` | `true` | Post or update a PR comment |
 | `fail_on` | `fail` | `fail` returns 1 when a block fails; `never` always returns 0 |
 | `python_version` | `3.11` | Python version used to run docexec |

@@ -1,3 +1,5 @@
+import sys
+
 from docexec.runner import shell
 
 
@@ -37,12 +39,30 @@ def test_cmd_command_shape(monkeypatch) -> None:
     assert argv == [r"C:\Windows\cmd.exe", "/d", "/s", "/c", "echo hi"]
 
 
-def test_python_blocks_are_shell_executed(monkeypatch) -> None:
-    monkeypatch.setattr(shell, "_find_bash", lambda: "/bin/bash")
+def test_python_blocks_use_selected_interpreter(monkeypatch) -> None:
+    monkeypatch.setattr(shell, "_find_python", lambda _executable=None: "/usr/bin/python3")
 
-    argv, _reason = shell.build_command("python", "print('hi')")
+    argv, _reason = shell.build_command(
+        "python", "print('hi')", python_executable="/usr/bin/python3"
+    )
 
-    assert argv == ["/bin/bash", "-euo", "pipefail", "-c", "print('hi')"]
+    assert argv == ["/usr/bin/python3", "-c", "print('hi')"]
+
+
+def test_python_defaults_to_the_running_interpreter() -> None:
+    argv, reason = shell.build_command("python", "print('hi')")
+
+    assert reason == ""
+    assert argv == [sys.executable, "-c", "print('hi')"]
+
+
+def test_python_missing_interpreter_is_reported(monkeypatch) -> None:
+    monkeypatch.setattr(shell, "_find_python", lambda _executable=None: None)
+
+    argv, reason = shell.build_command("python", "print('hi')", python_executable="missing")
+
+    assert argv is None
+    assert "Python interpreter is not available" in reason
 
 
 def test_console_blocks_are_shell_executed(monkeypatch) -> None:

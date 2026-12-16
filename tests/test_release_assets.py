@@ -14,6 +14,7 @@ def test_demo_gif_is_publishable() -> None:
 
 def test_readme_is_product_documentation() -> None:
     text = (ROOT / "README.md").read_text(encoding="utf-8")
+    english = (ROOT / "README.en.md").read_text(encoding="utf-8")
 
     assert "assets/docexec-demo.gif" in text
     assert "assets/logo.svg" in text
@@ -21,12 +22,15 @@ def test_readme_is_product_documentation() -> None:
     assert "CHANGELOG.md" in text
     assert "工作进度" not in text
     assert "计划书" not in text
+    assert "工作进度" not in english
+    assert "计划书" not in english
 
 
 def test_changelog_has_v010_and_author_credit() -> None:
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
     assert "## [0.1.0] - 2026-12-15" in text
+    assert "## [0.2.0] - 2026-12-16" in text
     assert "https://github.com/emmy470" in text
     assert "https://gitee.com/KingSleyF" in text
 

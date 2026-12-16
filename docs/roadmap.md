@@ -4,8 +4,8 @@
 targets below are rolling goals, not calendar guarantees. A release is marked
 complete only after the checks in [Quality gates](#quality-gates) pass.
 
-Current release: **v0.1.1** (2026-12-16). The first goal is to make the core
-command runner trustworthy across platforms before adding more integrations.
+Current release: **v0.2.0** (2026-12-16). The execution contract is stable;
+the next milestone is native standalone programs.
 
 ## Product principles
 
@@ -21,8 +21,8 @@ command runner trustworthy across platforms before adding more integrations.
 
 | Interface | Current | Target |
 | --- | --- | --- |
-| Python package / `pipx` CLI | v0.1 | Primary distribution through v1.0 |
-| GitHub Action | v0.1 | Hardened v2 in v0.4 |
+| Python package / `pipx` CLI | v0.2 | Primary distribution through v1.0 |
+| GitHub Action | v0.2 | Hardened v2 in v0.4 |
 | Windows x86_64 standalone | Not published | v0.3 |
 | Linux x86_64 standalone | Not published | v0.3 |
 | macOS arm64 standalone | Not published | v0.3 |
@@ -58,7 +58,7 @@ PowerShell, or `cmd.exe`; the shell is not bundled.
 - Correct documentation that claims more isolation or platform support than
   the implementation provides.
 
-### v0.2 — execution contract
+### v0.2 — execution contract (released 2026-12-16)
 
 - Add a stable configuration contract for paths, ignore rules, and defaults.
 - Run Python code blocks with the selected Python interpreter.

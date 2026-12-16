@@ -19,6 +19,16 @@ def test_readme_does_not_overclaim_network_or_sandbox_behavior() -> None:
     assert "docs/security.md" in text
 
 
+def test_readme_has_language_switches() -> None:
+    chinese = read("README.md")
+    english = read("README.en.md")
+
+    assert "README.en.md" in chinese
+    assert "README.md" in english
+    assert "简体中文" in chinese
+    assert "English" in english
+
+
 def test_faq_is_short_and_points_to_security_boundary() -> None:
     text = read("docs/faq.md")
 
@@ -27,6 +37,7 @@ def test_faq_is_short_and_points_to_security_boundary() -> None:
     assert "[Security](security.md)" in text
     assert "does not sandbox" in text
     assert "does not copy inherited proxy values" in text
+    assert "code-block" in text or ".rst" in text
 
 
 def test_security_document_states_actual_boundary() -> None:
@@ -56,10 +67,15 @@ def test_publishable_content_exists_and_has_expected_length() -> None:
 def test_relative_markdown_links_resolve() -> None:
     sources = [
         ROOT / "README.md",
+        ROOT / "README.en.md",
         ROOT / "docs" / "faq.md",
         ROOT / "docs" / "security.md",
         ROOT / "docs" / "roadmap.md",
         ROOT / "docs" / "issue-triage.md",
+        ROOT / "docs" / "configuration.md",
+        ROOT / "docs" / "migrations.md",
+        ROOT / "docs" / "json-report.md",
+        ROOT / "docs" / "exit-codes.md",
     ]
     link_pattern = re.compile(r"\]\((?!https?://)([^)#]+\.md)(?:#[^)]*)?\)")
 

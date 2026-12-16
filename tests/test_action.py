@@ -13,6 +13,8 @@ def test_action_metadata_is_composite() -> None:
 
     assert "using: composite" in text
     assert "paths:" in text
+    assert "leave empty to use config" in text
+    assert "config:" in text
     assert "comment:" in text
     assert "fail_on:" in text
     assert "GITHUB_STEP_SUMMARY" in text
@@ -35,6 +37,7 @@ def test_passing_examples_pass(monkeypatch) -> None:
             "check",
             "examples/cli-tool/README.md",
             "examples/python-lib/README.md",
+            "examples/python-native/README.md",
         ],
     )
 

@@ -4,6 +4,32 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-16
+
+### Added
+
+- Versioned `docexec.toml` configuration for default paths, ignore globs,
+  timeout defaults, and the Python interpreter.
+- Native execution of `python` code blocks through a selected Python
+  interpreter, including the new `--python` CLI override.
+- reStructuredText (`.rst`) `code` and `code-block` directive support with
+  source line numbers.
+- Stable JSON report schema version 1, including `code_start_line` and
+  explicit `schema_version`.
+- Cross-platform CI coverage for Python 3.11 and 3.12 on Linux, Windows, and
+  macOS, plus a native Python example.
+- Configuration, migration, JSON report, and exit-code documentation.
+- English README with a language switch to the existing Chinese README.
+- GitHub Action support for an optional `config` input; leaving `paths` empty
+  lets configured default paths apply.
+
+### Changed
+
+- Python fences no longer run through Bash. Use `bash` or `shell` for a shell
+  command that invokes `python`.
+- Directory discovery now also includes `.rst`, and configured ignore rules
+  apply to explicit files as well as directory traversal.
+
 ## [0.1.1] - 2026-12-16
 
 ### Added

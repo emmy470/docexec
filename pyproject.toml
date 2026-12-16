@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "docexec"
-version = "0.1.1"
+version = "0.2.0"
 description = "Run the commands in your README as real CI tests: extract, execute, assert."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -65,6 +65,7 @@ include = [
   "scripts",
   "action.yml",
   "README.md",
+  "README.en.md",
   "CHANGELOG.md",
   "CONTRIBUTING.md",
   "LICENSE",

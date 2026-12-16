@@ -21,7 +21,8 @@ class RawBlock:
     code_start_line: int
     lang: str
     code: str
-    html_comment: str | None = None
+    annotation: str | None = None
+    annotation_line: int | None = None
 
 
 def _language(info: str) -> str:
@@ -31,14 +32,15 @@ def _language(info: str) -> str:
     return stripped.split(maxsplit=1)[0].lower()
 
 
-def _adjacent_comment(previous: Token | None, start: int) -> str | None:
+def _adjacent_comment(previous: Token | None, start: int) -> tuple[str, int] | None:
     if previous is None or previous.type != "html_block" or previous.map is None:
         return None
     if previous.map[1] != start:
         return None
-    if not _DOCEXEC_COMMENT.match(previous.content.strip()):
+    match = _DOCEXEC_COMMENT.match(previous.content.strip())
+    if match is None:
         return None
-    return previous.content.strip()
+    return match.group("body").strip(), previous.map[0] + 1
 
 
 def parse_markdown(text: str, *, file: str = "<memory>") -> list[RawBlock]:
@@ -49,6 +51,7 @@ def parse_markdown(text: str, *, file: str = "<memory>") -> list[RawBlock]:
     for token in tokens:
         if token.type == "fence" and token.map is not None:
             start = token.map[0]
+            annotation = _adjacent_comment(previous, start)
             blocks.append(
                 RawBlock(
                     file=file,
@@ -56,7 +59,8 @@ def parse_markdown(text: str, *, file: str = "<memory>") -> list[RawBlock]:
                     code_start_line=start + 2,
                     lang=_language(token.info),
                     code=token.content,
-                    html_comment=_adjacent_comment(previous, start),
+                    annotation=annotation[0] if annotation is not None else None,
+                    annotation_line=annotation[1] if annotation is not None else None,
                 )
             )
         previous = token

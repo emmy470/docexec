@@ -7,12 +7,11 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from docexec.assertions.builtin import evaluate, evaluate_exists, skipped
+from docexec.config import DEFAULT_TIMEOUT_S
 from docexec.models import BlockResult, DocBlock
 from docexec.runner.env import build_env, missing_env
 from docexec.runner.executor import execute, resolve_cwd
 from docexec.runner.shell import build_command
-
-DEFAULT_TIMEOUT_S = 60
 
 __all__ = ["DEFAULT_TIMEOUT_S", "run_block"]
 
@@ -24,9 +23,9 @@ def _require_envs(block: DocBlock) -> list[str]:
     return names
 
 
-def _timeout(block: DocBlock) -> int:
+def _timeout(block: DocBlock, default_timeout_s: int) -> int:
     directive = block.first("timeout")
-    return int(directive.value) if directive is not None else DEFAULT_TIMEOUT_S
+    return int(directive.value) if directive is not None else default_timeout_s
 
 
 def _error_result(block: DocBlock, message: str) -> BlockResult:
@@ -45,6 +44,8 @@ def run_block(
     *,
     root: Path,
     base_env: Mapping[str, str] | None = None,
+    default_timeout_s: int = DEFAULT_TIMEOUT_S,
+    python_executable: str | None = None,
 ) -> BlockResult:
     """Execute one block and apply its assertions."""
     if block.first("skip") is not None:
@@ -66,7 +67,7 @@ def run_block(
     if block.get_all("check-exists"):
         return evaluate_exists(block, env)
 
-    argv, unavailable = build_command(block.lang, block.code)
+    argv, unavailable = build_command(block.lang, block.code, python_executable=python_executable)
     if argv is None:
         return skipped(block, unavailable)
 
@@ -76,6 +77,6 @@ def run_block(
     except ValueError as exc:
         return _error_result(block, str(exc))
 
-    timeout_s = _timeout(block)
+    timeout_s = _timeout(block, default_timeout_s)
     execution = execute(argv, cwd=cwd, env=env, timeout_s=timeout_s)
     return evaluate(block, execution, timeout_s=timeout_s)

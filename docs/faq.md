@@ -2,8 +2,9 @@
 
 ## Does `docexec` run every fenced code block?
 
-It executes blocks with a supported shell language tag (`bash`, `sh`, `shell`,
-`console`, `python`, `powershell`, or `cmd`). Other languages are skipped.
+It executes blocks with a supported language tag (`bash`, `sh`, `shell`,
+`console`, `python`, `powershell`, `pwsh`, `cmd`, or `bat`). Python blocks run
+through the selected Python interpreter. Other languages are skipped.
 Unannotated supported blocks run with the default expectation of exit code `0`.
 
 ## How do I exempt a command that needs a real cluster?
@@ -60,11 +61,13 @@ or GitHub pull request check.
 
 ## Does `docexec init` modify files?
 
-No. Version 0.1 only prints suggested annotations. Review the suggestions and
+No. Version 0.2 only prints suggested annotations. Review the suggestions and
 apply them manually.
 
 ## Which documentation formats are supported?
 
-Version 0.1 supports `.md` and `.mdx`. `.rst` support is planned for v0.2.
+Version 0.2 supports `.md`, `.mdx`, and `.rst`. RST uses `code` or
+`code-block` directives. The optional `docexec.toml` contract is documented in
+[Configuration](configuration.md).
 
 For the complete execution boundary, see [Security](security.md).

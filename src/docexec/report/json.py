@@ -6,15 +6,19 @@ import json
 
 from docexec.models import Report
 
+JSON_SCHEMA_VERSION = 1
+
 
 def render_json(report: Report) -> str:
     """Serialize a report with stable keys for CI consumers."""
     payload = {
+        "schema_version": JSON_SCHEMA_VERSION,
         "summary": {**report.counts(), "duration_ms": report.duration_ms},
         "blocks": [
             {
                 "file": item.block.file,
                 "line": item.block.line,
+                "code_start_line": item.block.code_start_line,
                 "lang": item.block.lang,
                 "code": item.block.code,
                 "directives": [

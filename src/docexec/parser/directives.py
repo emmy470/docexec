@@ -8,8 +8,6 @@ from docexec.models import Directive, DocBlock
 from docexec.parser.markdown import RawBlock
 
 _INLINE = re.compile(r"^\s*#\s*docexec:\s*(?P<body>.*)$")
-_HTML = re.compile(r"^\s*<!--\s*docexec:(?P<body>.*?)-->\s*$", re.DOTALL)
-
 _NO_VALUE = {"skip", "allow-network"}
 _SCALAR = {"assert-exit", "timeout", "cwd", "skip-reason", "require-env"}
 _REPEATABLE = {
@@ -150,10 +148,16 @@ def _reject_duplicate_scalars(directives: list[Directive], file: str) -> None:
 def build_block(raw: RawBlock) -> DocBlock:
     """Attach parsed directives to a raw fenced block."""
     directives: list[Directive] = []
-    if raw.html_comment is not None:
-        match = _HTML.match(raw.html_comment)
-        if match is not None:
-            directives.extend(_parse_body(match.group("body"), raw.file, raw.line - 1))
+    if raw.annotation is not None:
+        for offset, line in enumerate(raw.annotation.splitlines()):
+            if line.strip():
+                directives.extend(
+                    _parse_body(
+                        line.strip(),
+                        raw.file,
+                        (raw.annotation_line or raw.line - 1) + offset,
+                    )
+                )
 
     inline, code, code_start_line = _extract_inline(raw)
     directives.extend(inline)

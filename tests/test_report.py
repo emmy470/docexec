@@ -80,6 +80,7 @@ def make_error_report() -> Report:
 def test_json_report_contains_summary_and_blocks() -> None:
     payload = json.loads(render_json(make_report()))
 
+    assert payload["schema_version"] == 1
     assert payload["summary"] == {
         "pass": 1,
         "fail": 1,
@@ -87,6 +88,7 @@ def test_json_report_contains_summary_and_blocks() -> None:
         "error": 0,
         "duration_ms": 30,
     }
+    assert payload["blocks"][0]["code_start_line"] == 4
     assert payload["blocks"][1]["status"] == "fail"
     assert payload["blocks"][1]["failures"] == ["expected exit code 0, got 1"]
 
