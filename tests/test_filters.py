@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from docexec.parser.filters import discover_documents
+from docexec.parser.filters import discover_documents, discover_documents_audited
 
 ROOT = Path(__file__).parent / "fixtures" / "discover"
 
@@ -47,3 +47,27 @@ def test_missing_path_is_rejected() -> None:
 def test_unsupported_file_type_is_rejected() -> None:
     with pytest.raises(ValueError, match="unsupported file type"):
         discover_documents(["docs/notes.txt"], root=ROOT)
+
+
+def test_audited_discovery_reports_ignored_files_and_directories(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("# Readme\n", encoding="utf-8")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    (tmp_path / "docs" / "generated").mkdir()
+    (tmp_path / "docs" / "generated" / "old.md").write_text("# Old\n", encoding="utf-8")
+    (tmp_path / "draft.md").write_text("# Draft\n", encoding="utf-8")
+
+    discovery = discover_documents_audited(
+        [".", "draft.md"],
+        root=tmp_path,
+        ignore=("docs/generated/**", "draft.md"),
+    )
+
+    assert [path.relative_to(tmp_path).as_posix() for path in discovery.documents] == [
+        "README.md",
+        "docs/guide.md",
+    ]
+    assert [(item.path, item.kind, item.pattern) for item in discovery.ignored] == [
+        ("docs/generated", "directory", "docs/generated/**"),
+        ("draft.md", "file", "draft.md"),
+    ]

@@ -1,5 +1,58 @@
 # Migration notes
 
+## From 0.4.x to 0.5.0
+
+### Configuration version 1 remains valid
+
+Existing `version = 1` files keep their paths, ignore rules, and defaults. The
+new optional `baseline` field requires `version = 2`:
+
+```toml
+version = 2
+paths = ["README.md", "docs"]
+ignore = ["docs/generated/**"]
+baseline = "docexec-baseline.json"
+
+[defaults]
+timeout = 60
+python = "python3"
+```
+
+Without a configured or explicit baseline, `check` preserves the previous
+execution behavior and exit codes.
+
+### JSON reports move from schema version 1 to version 2
+
+All version 1 fields remain available and keep their meaning. Version 2 adds:
+
+- `summary.baselined`, `summary.ignored_paths`, and
+  `summary.stale_baseline`;
+- top-level `baseline` metadata and `ignored_paths`;
+- `blocks[].baseline`, which is `null` or contains the matched fingerprint
+  and accepted reason;
+- the `baselined` block status, used only for explicitly accepted assertion
+  failures.
+
+Consumers that read only `summary.pass`, `fail`, `skip`, or `error` continue
+to see accurate counts. Consumers with exhaustive status switches should
+update to schema version 2 and treat unknown future statuses conservatively.
+See [JSON report](json-report.md).
+
+### Ignore decisions are visible
+
+Configured ignore rules still exclude the same files and directories from
+discovery. Reports now list ignored paths with the matched pattern, so a file
+can no longer disappear silently from a report. Built-in VCS, cache, build,
+and dependency directory exclusions remain standard discovery behavior.
+
+### Baseline and links are explicit commands
+
+`docexec baseline --reason "..."` creates a reviewed baseline of current
+assertion failures. `docexec links` is a separate link checker; remote checks
+require `--online` and are not part of the `check` execution contract. CI
+entry points continue to call `docexec check` and pin their examples to
+`v0.5.0`. See [Failure baselines](baseline.md) and [Link checking](links.md).
+
 ## From 0.3.x to 0.4.0
 
 The configuration, annotation, CLI, exit-code, and JSON report contracts are

@@ -65,7 +65,7 @@ mytool --help
 docexec check README.md
 ```
 
-退出码：`0` 全部通过或跳过，`1` 存在失败块，`2` 配置或解析错误。
+退出码：`0` 全部通过、命中基线或跳过，`1` 存在失败、执行错误或过期基线条目，`2` 配置或解析错误。
 
 只列出文档里的命令块与解析出的注解：
 
@@ -92,21 +92,26 @@ docexec init README.md
 | 命令 | 用途 |
 | --- | --- |
 | `docexec check [PATHS...]` | 抽取、执行并断言文档中的命令块。支持 `--format`、`--jobs`、`--fail-on`、`--config` 和 `--python` |
+| `docexec baseline [PATHS...]` | 从当前断言失败创建显式基线，必须提供 `--reason`；过期条目会令检查失败 |
+| `docexec links [PATHS...]` | 独立链接检查；默认只查本地链接，远端链接需显式 `--online` |
 | `docexec init [PATHS...]` | 扫描文档并打印建议注解，不写入文件 |
 | `docexec list [PATHS...]` | 列出命令块、语言、行号与已解析的注解 |
 | `docexec --help` | 查看命令与参数 |
 
-当前版本支持在仓库根目录放置 `docexec.toml`，用版本化配置声明默认路径、忽略规则、超时和 Python 解释器：
+当前版本支持在仓库根目录放置 `docexec.toml`，用版本化配置声明默认路径、忽略规则、基线、超时和 Python 解释器（`version = 1` 旧配置仍兼容）：
 
 ```toml
-version = 1
+version = 2
 paths = ["README.md", "docs"]
 ignore = ["docs/generated/**"]
+# baseline = "docexec-baseline.json"
 
 [defaults]
 timeout = 60
 python = "python3"
 ```
+
+被配置忽略的路径会列在报告的 `ignored_paths` 中，不会被静默隐藏。基线只接受匹配的断言失败，不遮蔽执行错误；详细格式见 [失败基线](docs/baseline.md)。链接检查是独立能力，不改变 `check` 的执行保证，见 [链接检查](docs/links.md)。
 
 合成示例位于 `examples/`：CLI 工具、Python 库、Python 原生代码块、RST 文档和运维文档。运维文档中故意保留了一条失效命令和一个缺失工具，用于演示拦截效果。
 
@@ -176,7 +181,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v0.4.0
+      - uses: emmy470/docexec@v0.5.0
         with:
           paths: README.md,docs
           comment: true
@@ -212,14 +217,14 @@ Action 以 Python 实现，不依赖 Bash 或 `gh`，自测覆盖 Linux、Window
 
 ## 常见问题
 
-1. **会不会误报？** 支持 `skip`、`skip-reason` 和 `require-env` 豁免；未注解块使用宽松的默认规则。
+1. **会不会误报？** 支持 `skip`、`skip-reason` 和 `require-env` 豁免；需要暂时接受已知断言失败时使用显式 baseline，过期条目会让检查失败。未注解块使用宽松的默认规则。
 2. **能跑 Windows 命令吗？** 支持 `powershell` 与 `cmd` 语言块；Windows 下缺少 bash 时会跳过并提示。
 3. **会执行危险命令吗？** 会。docexec 执行的是文档里的真实命令，不是沙箱。它会缩小环境变量范围并默认清理代理配置，但不能限制文件读写、网络连接或子进程权限；请只在可信仓库和一次性 CI runner 中运行。
 4. **和 doctest 有什么区别？** doctest 检查 Python 交互示例；docexec 面向 README、部署文档和多语言命令行示例。
 5. **支持哪些文件？** 当前版本支持 `.md`、`.mdx` 与 `.rst`。`python` 代码块会交给选定 Python 解释器执行；如果文档写的是 shell 命令，请使用 `bash`/`shell` 标签。
 6. **独立程序需要 Python 吗？** 启动和执行 shell 块不需要；`python` 代码块仍查找目标系统 `PATH` 中的 `python3` 或 `python`。独立程序未签名，系统可能显示安全警告，请先用发布页的 `SHA256SUMS` 校验。
 
-配置格式与校验规则见 [配置契约](docs/configuration.md)，升级差异见 [迁移说明](docs/migrations.md)，JSON 字段见 [报告格式](docs/json-report.md)，独立程序见 [独立程序说明](docs/standalone.md)。更多边界与安全说明见 [安全边界](docs/security.md) 与 [FAQ](docs/faq.md)。
+配置格式与校验规则见 [配置契约](docs/configuration.md)，升级差异见 [迁移说明](docs/migrations.md)，JSON 字段见 [报告格式](docs/json-report.md)，独立程序见 [独立程序说明](docs/standalone.md)。更多边界与安全说明见 [安全边界](docs/security.md) 与 [FAQ](docs/faq.md)；扩展边界见 [扩展边界](docs/extensions.md)。
 
 ## 路线图
 
@@ -229,6 +234,7 @@ Action 以 Python 实现，不依赖 Bash 或 `gh`，自测覆盖 Linux、Window
 - v0.2：稳定配置契约、Python 块原生执行、`.rst`、稳定 JSON 字段与三平台 CLI smoke
 - v0.3：Windows/Linux/macOS 四平台独立程序、校验清单与原生 runner smoke
 - v0.4：GitLab CI、pre-commit、多架构 OCI 镜像与跨平台 Action 加固
+- v0.5：显式基线、可见 ignore 策略、JSON schema v2、独立链接检查与扩展边界
 - v1.0：稳定配置/报告 schema、签名产物与完整兼容性承诺
 
 ## 许可、贡献与中文文档

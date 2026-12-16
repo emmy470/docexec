@@ -4,6 +4,41 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-16
+
+### Added
+
+- Explicit failure baselines with stable block/failure fingerprints,
+  per-occurrence matching, recorded reasons, and stale-entry detection.
+- `docexec baseline --reason` to create or replace a baseline from current
+  assertion failures while refusing execution errors.
+- `docexec check --baseline` and `--no-baseline`, plus configuration version 2
+  support for an optional `baseline` path.
+- Visible ignored paths in text, Markdown, and JSON reports, including the
+  matched configured pattern and file/directory kind.
+- JSON report schema version 2 and packaged JSON Schemas for reports,
+  baselines, and link checks, with documented compatibility rules.
+- A separate `docexec links` command with local checking by default, explicit
+  `--online` remote checks, redirect validation, private-network blocking, and
+  JSON output.
+- Extension-boundary documentation, v0.4-to-v0.5 migration notes, and a
+  deterministic synthetic performance benchmark.
+
+### Changed
+
+- `check` counts `baselined` blocks separately and exits with code `1` for
+  stale baseline entries unless `--fail-on never` is used.
+- Configuration version 1 remains accepted; only version 2 may set `baseline`.
+- CI examples and release references now use `v0.5.0`.
+
+### Security
+
+- The link checker rejects credentials in URLs and non-public network targets
+  by default, validates redirects, and documents that this guard is not a
+  sandbox.
+- Baselines cannot suppress execution errors, configuration errors, or parsing
+  errors, and stale entries remain visible to reviewers.
+
 ## [0.4.0] - 2026-12-16
 
 ### Added

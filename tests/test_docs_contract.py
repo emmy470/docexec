@@ -39,6 +39,9 @@ def test_readme_and_docs_use_registered_commands() -> None:
         ROOT / "docs" / "gitlab-ci.md",
         ROOT / "docs" / "pre-commit.md",
         ROOT / "docs" / "container.md",
+        ROOT / "docs" / "baseline.md",
+        ROOT / "docs" / "links.md",
+        ROOT / "docs" / "extensions.md",
     ]
 
     for source in sources:
@@ -56,6 +59,7 @@ def test_roadmap_names_target_platforms_and_channels() -> None:
         "v0.3",
         "v0.2",
         "v0.4",
+        "v0.5",
         "GitHub Action",
         "GitLab CI",
         "pre-commit",
@@ -118,12 +122,14 @@ def test_configuration_and_report_contracts_are_documented() -> None:
     report = (ROOT / "docs" / "json-report.md").read_text(encoding="utf-8")
     migration = (ROOT / "docs" / "migrations.md").read_text(encoding="utf-8")
 
-    for key in ("version", "paths", "ignore", "timeout", "python"):
+    for key in ("version", "paths", "ignore", "baseline", "timeout", "python"):
         assert f"`{key}`" in config
     assert "schema_version" in report
     assert "code_start_line" in report
+    assert "Compatibility policy" in report
     assert "python` blocks now run" in migration
     assert "From 0.3.x to 0.4.0" in migration
+    assert "From 0.4.x to 0.5.0" in migration
 
 
 def test_action_and_container_guides_state_permissions_and_boundaries() -> None:
@@ -137,4 +143,4 @@ def test_action_and_container_guides_state_permissions_and_boundaries() -> None:
     assert "linux/amd64" in container
     assert "linux/arm64" in container
     assert "not a hardened security" in container
-    assert "Current release: **v0.4.0**" in roadmap
+    assert "Current release: **v0.5.0**" in roadmap

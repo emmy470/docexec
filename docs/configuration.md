@@ -4,13 +4,14 @@
 is versioned so a future format change cannot silently change the meaning of a
 configuration.
 
-The contract is deliberately small: default document paths, ignore rules, and
-execution defaults. Per-block directives still take precedence over defaults.
+The contract is deliberately small: default document paths, ignore rules,
+optional baseline selection, and execution defaults. Per-block directives
+still take precedence over defaults.
 
 ## Example
 
 ```toml
-version = 1
+version = 2
 paths = ["README.md", "docs"]
 ignore = ["docs/generated/**", "vendor/**"]
 
@@ -19,13 +20,24 @@ timeout = 60
 python = "python3"
 ```
 
+Configuration version 1 remains accepted for existing repositories. The
+new optional `baseline` field requires version 2:
+
+```toml
+version = 2
+baseline = "docexec-baseline.json"
+```
+
+See [Failure baselines](baseline.md) for creating and reviewing that file.
+
 ## Fields
 
 | Field | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `version` | integer | required when the file exists | Contract version. The only supported value is `1` |
+| `version` | integer | required when the file exists | Contract version: `1` or `2`. Version 2 adds `baseline` |
 | `paths` | array of relative paths or globs | `["README.md"]` | Default paths used when the CLI receives no positional paths |
 | `ignore` | array of relative glob patterns | `[]` | Paths excluded from directory and explicit-file discovery |
+| `baseline` | relative file path | disabled | Version 2 only. Baseline paired with `check`; cannot contain glob characters |
 | `defaults.timeout` | positive integer | `60` | Timeout for blocks without a `timeout` directive |
 | `defaults.python` | string | current interpreter | Python executable or command for `python` blocks |
 
@@ -46,8 +58,13 @@ invocation.
 - The standard VCS, virtual-environment, cache, build, `dist`, and
   `node_modules` directories remain excluded by the built-in discovery rules.
 
-Ignoring a file is silent. If a path is expected to be checked, assert its
-content or add a separate check rather than relying on a missing report.
+Ignored matches are not silent. Every path excluded by a configured `ignore`
+pattern is listed under `ignored_paths` in JSON, text, and Markdown reports
+(with the matched pattern and whether it was a file or directory), and counted
+in `summary.ignored_paths`. Built-in directory exclusions remain standard
+discovery behavior and are not listed individually. Ignored documents are not
+executed; do not use `ignore` to hide a known failing document without
+reviewing the visible ignore entry.
 
 ## Python interpreter selection
 
@@ -62,5 +79,6 @@ does not install packages.
 ## Validation and exit code
 
 Configuration errors are CLI errors and exit with code `2`. They do not execute
-any blocks. Unknown keys, a wrong `version`, malformed arrays, an empty `paths`
-array, an invalid timeout, and path traversal are rejected rather than ignored.
+any blocks. Unknown keys, an unsupported `version`, `baseline` in version 1,
+malformed arrays, an empty `paths` array, an invalid timeout, and path
+traversal are rejected rather than ignored.

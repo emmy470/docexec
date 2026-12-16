@@ -20,7 +20,9 @@ def test_missing_config_uses_documented_defaults(tmp_path: Path) -> None:
     config = load_config(root=tmp_path)
 
     assert config == Config()
+    assert config.version == 2
     assert config.paths == ("README.md",)
+    assert config.baseline is None
     assert config.defaults.timeout == 60
     assert config.defaults.python == ""
 
@@ -47,11 +49,31 @@ python = ".venv/bin/python"
     assert config.defaults.python == ".venv/bin/python"
 
 
+def test_v2_config_accepts_an_explicit_baseline(tmp_path: Path) -> None:
+    write_config(
+        tmp_path,
+        """\
+version = 2
+paths = ["README.md"]
+baseline = "quality/docexec-baseline.json"
+""",
+    )
+
+    config = load_config(root=tmp_path)
+
+    assert config.version == 2
+    assert config.baseline == "quality/docexec-baseline.json"
+
+
 @pytest.mark.parametrize(
     ("body", "message"),
     [
-        ('version = 2\npaths = ["README.md"]\n', "version must be 1"),
+        ('version = 3\npaths = ["README.md"]\n', "version must be 1 or 2"),
         ("version = 1\nunknown = true\n", "unknown config key"),
+        ('version = 1\nbaseline = "baseline.json"\n', "baseline requires version = 2"),
+        ('version = 2\nbaseline = "../baseline.json"\n', "repository root"),
+        ('version = 2\nbaseline = "baselines/*.json"\n', "concrete relative file path"),
+        ("version = 2\nbaseline = []\n", "relative file path"),
         ("version = 1\npaths = []\n", "paths must contain"),
         ('version = 1\npaths = ["../README.md"]\n', "repository root"),
         ('version = 1\npaths = ["C:/outside"]\n', "relative path"),
@@ -170,10 +192,10 @@ python = "configured-python"
 
 
 def test_cli_config_error_exits_two(tmp_path: Path, monkeypatch) -> None:
-    write_config(tmp_path, "version = 2\n")
+    write_config(tmp_path, "version = 3\n")
     monkeypatch.chdir(tmp_path)
 
     result = runner.invoke(app, ["check"])
 
     assert result.exit_code == 2
-    assert "version must be 1" in result.output
+    assert "version must be 1 or 2" in result.output

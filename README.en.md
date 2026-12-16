@@ -70,8 +70,9 @@ Run the check:
 docexec check README.md
 ```
 
-Exit codes: `0` all blocks passed or were skipped, `1` at least one block failed,
-and `2` a configuration or parsing error occurred.
+Exit codes: `0` all blocks passed, matched a baseline, or were skipped; `1` a
+block failed, an execution error occurred, or a baseline entry is stale; `2` a
+configuration or parsing error occurred.
 
 List the command blocks and parsed annotations without executing them:
 
@@ -99,19 +100,23 @@ docexec init README.md
 | Command | Purpose |
 | --- | --- |
 | `docexec check [PATHS...]` | Extract, execute, and assert documented command blocks. Supports `--format`, `--jobs`, `--fail-on`, `--config`, and `--python` |
+| `docexec baseline [PATHS...]` | Create an explicit baseline from current assertion failures with a required `--reason`; stale entries fail the check |
+| `docexec links [PATHS...]` | Separate link checker. Local links are checked by default; remote links require explicit `--online` |
 | `docexec init [PATHS...]` | Scan documents and print suggested annotations without editing files |
 | `docexec list [PATHS...]` | List command blocks, languages, line numbers, and parsed annotations |
 | `docexec --help` | Show commands and options |
 
 ## Configuration
 
-The current release supports a versioned `docexec.toml` at the repository root for
-default paths, ignore rules, timeout defaults, and the Python interpreter:
+The current release supports a versioned `docexec.toml` at the repository root
+for default paths, ignore rules, baselines, timeout defaults, and the Python
+interpreter (existing `version = 1` files remain compatible):
 
 ```toml
-version = 1
+version = 2
 paths = ["README.md", "docs"]
 ignore = ["docs/generated/**"]
+# baseline = "docexec-baseline.json"
 
 [defaults]
 timeout = 60
@@ -122,7 +127,11 @@ If the file is absent, the defaults are `README.md`, a 60-second timeout, and
 the Python interpreter running `docexec`. A block-level `timeout` still wins.
 Use `--python` to override the configured interpreter for one invocation. See
 [the configuration contract](docs/configuration.md) for validation rules and
-examples.
+examples. Configured ignore decisions appear in `ignored_paths` rather than
+being silently dropped. A baseline accepts only matching assertion failures,
+never execution errors; see [Failure baselines](docs/baseline.md). Link
+checking is separate and does not change the `check` execution guarantee; see
+[Link checking](docs/links.md).
 
 ## Syntax
 
@@ -194,7 +203,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v0.4.0
+      - uses: emmy470/docexec@v0.5.0
         with:
           paths: README.md,docs
           comment: true
@@ -242,8 +251,10 @@ network and read or write files with the current user's permissions.
 ## FAQ
 
 1. **Will this create false positives?** Use `skip`, `skip-reason`, and
-   `require-env` when an example needs an external environment. Unannotated
-   supported blocks use the permissive default expectation of exit code `0`.
+   `require-env` when an example needs an external environment. Use an explicit
+   baseline to accept a known assertion failure temporarily; stale entries fail
+   the check. Unannotated supported blocks use the permissive default
+   expectation of exit code `0`.
 2. **Does it run Windows commands?** Yes. Use `powershell` or `cmd` blocks.
    If Bash is unavailable on Windows, a Bash block is skipped with a reason.
 3. **Can it run dangerous commands?** It executes the commands in your docs.
@@ -265,7 +276,9 @@ network and read or write files with the current user's permissions.
 
 See [Standalone programs](docs/standalone.md), [Security](docs/security.md),
 [FAQ](docs/faq.md), and the
-[JSON report contract](docs/json-report.md) for details.
+[JSON report contract](docs/json-report.md) for details. The
+[extension boundaries](docs/extensions.md) describe the stable integration
+surface.
 
 ## Roadmap
 
@@ -276,6 +289,7 @@ The full roadmap, platform matrix, and release gates are in
 - v0.2: Stable configuration contract, native Python blocks, `.rst`, stable JSON fields, and three-platform CLI smoke
 - v0.3: Four native standalone targets, checksum manifests, and native-runner smoke
 - v0.4: GitLab CI, pre-commit, multi-architecture OCI image, and cross-platform Action hardening
+- v0.5: Explicit baselines, visible ignore policies, JSON schema v2, separate link checking, and extension boundaries
 - v1.0: Stable configuration/report schemas, signed artifacts, and compatibility guarantees
 
 ## License, contribution, and docs

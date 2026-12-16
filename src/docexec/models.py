@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
-Status = Literal["pass", "fail", "skip", "error"]
+Status = Literal["pass", "fail", "skip", "error", "baselined"]
+IgnoredKind = Literal["file", "directory"]
 
 
 @dataclass(slots=True)
@@ -56,6 +57,45 @@ class BlockResult:
     stderr: str = ""
     failures: list[str] = field(default_factory=list)
     message: str = ""
+    baseline: BaselineMatch | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class IgnoredPath:
+    """A repository path intentionally excluded during document discovery."""
+
+    path: str
+    kind: IgnoredKind
+    pattern: str
+
+
+@dataclass(frozen=True, slots=True)
+class BaselineEntry:
+    """A single accepted failure in a baseline file."""
+
+    file: str
+    lang: str
+    fingerprint: str
+    occurrence: int
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class BaselineMatch:
+    """The baseline entry that accepted a block failure."""
+
+    fingerprint: str
+    reason: str
+
+
+@dataclass(slots=True)
+class BaselineReport:
+    """Baseline resolution metadata included in reports."""
+
+    path: str = ""
+    loaded: bool = False
+    entries: int = 0
+    stale: list[BaselineEntry] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -72,12 +112,16 @@ class Report:
 
     items: list[ReportItem]
     duration_ms: int
+    ignored_paths: list[IgnoredPath] = field(default_factory=list)
+    baseline: BaselineReport = field(default_factory=BaselineReport)
 
     def counts(self) -> dict[str, int]:
-        counts = {"pass": 0, "fail": 0, "skip": 0, "error": 0}
+        counts = {"pass": 0, "fail": 0, "skip": 0, "error": 0, "baselined": 0}
         for item in self.items:
             counts[item.result.status] += 1
         return counts
 
     def has_failures(self) -> bool:
-        return any(item.result.status in {"fail", "error"} for item in self.items)
+        return any(item.result.status in {"fail", "error"} for item in self.items) or bool(
+            self.baseline.stale
+        )

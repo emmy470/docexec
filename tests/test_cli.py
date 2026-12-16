@@ -36,7 +36,7 @@ def fail_result(block: DocBlock) -> BlockResult:
 def test_help_lists_commands() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    for command in ("check", "init", "list"):
+    for command in ("baseline", "check", "init", "links", "list"):
         assert command in result.output
 
 
@@ -96,6 +96,42 @@ def test_check_json_format(monkeypatch) -> None:
     assert payload["summary"]["pass"] == 3
     assert len(payload["blocks"]) == 3
     assert payload["blocks"][1]["directives"][0]["name"] == "assert-exit"
+
+
+def test_check_reports_ignored_paths_instead_of_hiding_them(tmp_path, monkeypatch) -> None:
+    (tmp_path / "docs" / "generated").mkdir(parents=True)
+    (tmp_path / "README.md").write_text("# Readme\n\n```bash\necho ok\n```\n", encoding="utf-8")
+    (tmp_path / "docs" / "generated" / "old.md").write_text(
+        "# Old\n\n```bash\nexit 1\n```\n", encoding="utf-8"
+    )
+    (tmp_path / "docexec.toml").write_text(
+        'version = 2\npaths = ["README.md", "docs"]\nignore = ["docs/generated/**"]\n',
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("docexec.cli.run_block", lambda block, **kwargs: pass_result(block))
+
+    result = runner.invoke(app, ["check", "--format", "json"])
+    payload = json.loads(result.output)
+
+    assert result.exit_code == 0
+    assert payload["summary"]["ignored_paths"] == 1
+    assert payload["ignored_paths"] == [
+        {
+            "path": "docs/generated",
+            "kind": "directory",
+            "pattern": "docs/generated/**",
+        }
+    ]
+
+    text = runner.invoke(app, ["check"])
+    assert text.exit_code == 0
+    assert "忽略 1" in text.output
+    assert "docs/generated" in text.output
+
+    listed = runner.invoke(app, ["list"])
+    assert listed.exit_code == 0
+    assert "忽略路径: 1" in listed.output
 
 
 def test_check_markdown_format(monkeypatch) -> None:
