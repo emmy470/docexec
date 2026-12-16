@@ -56,6 +56,21 @@ def test_python_defaults_to_the_running_interpreter() -> None:
     assert argv == [sys.executable, "-c", "print('hi')"]
 
 
+def test_frozen_python_does_not_reuse_the_bootloader(monkeypatch) -> None:
+    monkeypatch.setattr(shell.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(shell.sys, "executable", r"C:\docexec\docexec.exe")
+    monkeypatch.setattr(
+        shell.shutil,
+        "which",
+        lambda name: {"python3": "/usr/bin/python3", "python": "/usr/bin/python"}.get(name),
+    )
+
+    argv, reason = shell.build_command("python", "print('hi')")
+
+    assert reason == ""
+    assert argv == ["/usr/bin/python3", "-c", "print('hi')"]
+
+
 def test_python_missing_interpreter_is_reported(monkeypatch) -> None:
     monkeypatch.setattr(shell, "_find_python", lambda _executable=None: None)
 

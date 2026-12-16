@@ -54,9 +54,13 @@ def _find_python(executable: str | None = None) -> str | None:
         if found is not None:
             return found
         return None
-    if Path(sys.executable).is_file():
+    if not getattr(sys, "frozen", False) and Path(sys.executable).is_file():
         return sys.executable
-    return shutil.which("python")
+    for name in ("python3", "python"):
+        found = shutil.which(name)
+        if found is not None:
+            return found
+    return None
 
 
 def build_command(

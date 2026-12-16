@@ -4,8 +4,8 @@
 targets below are rolling goals, not calendar guarantees. A release is marked
 complete only after the checks in [Quality gates](#quality-gates) pass.
 
-Current release: **v0.2.0** (2026-12-16). The execution contract is stable;
-the next milestone is native standalone programs.
+Current release: **v0.3.0** (2026-12-16). Native standalone programs are
+published for four targets; the next milestone is the CI ecosystem.
 
 ## Product principles
 
@@ -21,12 +21,12 @@ the next milestone is native standalone programs.
 
 | Interface | Current | Target |
 | --- | --- | --- |
-| Python package / `pipx` CLI | v0.2 | Primary distribution through v1.0 |
-| GitHub Action | v0.2 | Hardened v2 in v0.4 |
-| Windows x86_64 standalone | Not published | v0.3 |
-| Linux x86_64 standalone | Not published | v0.3 |
-| macOS arm64 standalone | Not published | v0.3 |
-| macOS x86_64 standalone | Not published | v0.3 |
+| Python package / `pipx` CLI | v0.3 | Primary distribution through v1.0 |
+| GitHub Action | v0.3 | Hardened v2 in v0.4 |
+| Windows x86_64 standalone | Published in v0.3 | Maintain for supported releases |
+| Linux x86_64 standalone | Published in v0.3 | Maintain for supported releases |
+| macOS arm64 standalone | Published in v0.3 | Maintain for supported releases |
+| macOS x86_64 standalone | Published in v0.3 | Maintain for supported releases |
 | GitLab CI template | Not published | v0.4 |
 | pre-commit hook | Not published | v0.4 |
 | OCI image | Not published | v0.4, optional |
@@ -40,10 +40,10 @@ platform matrix below.
 
 | Platform | Wheel/CLI | Standalone program | Evidence |
 | --- | --- | --- | --- |
-| Linux x86_64 | Available | Planned v0.3 | GitHub CI + platform smoke passed |
-| Windows x86_64 | Available | Planned v0.3 | Local tests + platform smoke passed |
-| macOS (`macos-latest`) | Available through Python | Planned v0.3 | Platform smoke passed; archive not published |
-| macOS Intel x86_64 | Available through Python | Planned v0.3 | Not yet verified in CI |
+| Linux x86_64 | Available | Available | Native `ubuntu-latest` build, smoke, and archive round trip |
+| Windows x86_64 | Available | Available | Native `windows-latest` build, smoke, and archive round trip |
+| macOS arm64 | Available | Available | Native `macos-15` build, smoke, and archive round trip |
+| macOS x86_64 | Available through Python | Available | Native `macos-15-intel` build, smoke, and archive round trip |
 
 Standalone programs mean a packaged executable that does not require a
 separate Python installation. They still use the target system's `bash`,
@@ -66,18 +66,16 @@ PowerShell, or `cmd.exe`; the shell is not bundled.
 - Run Python 3.11/3.12 checks on Linux, Windows, and macOS.
 - Define migration notes for any behavior change.
 
-### v0.3 — standalone programs
+### v0.3 — standalone programs (released 2026-12-16)
 
 - Build on native runners for Windows x86_64, Linux x86_64, macOS arm64, and
   macOS x86_64.
-- Start with one-dir artifacts; evaluate one-file only after startup,
-  dynamic-library, and antivirus tests.
-- Publish `SHA256SUMS` and a manifest containing version, commit, OS,
-  architecture, Python version, and build time.
-- Smoke-test `--version`, `--help`, and a real synthetic `check` on every
-  target before release.
-- Document unsigned artifact limitations; do not imply that an unsigned
-  binary is trusted by Windows or macOS.
+- Publish one-dir artifacts, `SHA256SUMS`, and a merged manifest containing
+  version, commit, OS, architecture, Python version, and build time.
+- Smoke-test `--version`, `--help`, a synthetic `check`, Python/RST examples,
+  and the final archive on every target before release.
+- Keep the artifacts unsigned and document the Windows SmartScreen and macOS
+  Gatekeeper consequences.
 
 ### v0.4 — CI ecosystem
 
@@ -122,8 +120,9 @@ A release is blocked when any of these are true:
 - See [Security boundary](security.md) before running commands from untrusted
   documents.
 - The repository's `docs-drift` workflow executes synthetic examples and
-  checks CLI/document contracts. The `platform-smoke` workflow records native
-  CLI evidence.
+  checks CLI/document contracts. The `platform-smoke` workflow records Python
+  CLI evidence, and the `standalone` workflow records native packaged-program
+  evidence for all four targets.
 
 ## Not planned
 

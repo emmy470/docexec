@@ -53,21 +53,26 @@ Windows runners may not provide a usable Bash installation. Docexec reports the
 skip reason instead of treating the missing interpreter as a documentation
 failure. Use `powershell` or `cmd` blocks when the command is platform-specific.
 
-## How is this different from `doctest`?
+## Does `docexec init` modify files?
+
+No. Version 0.3 only prints suggested annotations. Review the suggestions and
+apply them manually.
+
+## How is this different from `doctest`, and which files are supported?
 
 `doctest` evaluates Python interactive examples. Docexec checks command-line
 documentation across shell languages and integrates the result into a CLI report
-or GitHub pull request check.
+or GitHub pull request check. Version 0.3 supports `.md`, `.mdx`, and `.rst`;
+RST uses `code` or `code-block` directives. The optional `docexec.toml`
+contract is documented in [Configuration](configuration.md).
 
-## Does `docexec init` modify files?
+## Do standalone programs need Python or a code signature?
 
-No. Version 0.2 only prints suggested annotations. Review the suggestions and
-apply them manually.
-
-## Which documentation formats are supported?
-
-Version 0.2 supports `.md`, `.mdx`, and `.rst`. RST uses `code` or
-`code-block` directives. The optional `docexec.toml` contract is documented in
-[Configuration](configuration.md).
+Launching the standalone program and running shell blocks does not require a
+Python installation. `python` blocks still need `python3` or `python` on
+`PATH`. The artifacts are unsigned, so Windows SmartScreen or macOS Gatekeeper
+may warn about or block them. Verify the release archive against `SHA256SUMS`
+and see [Standalone programs](standalone.md); a checksum is integrity evidence,
+not a signature.
 
 For the complete execution boundary, see [Security](security.md).

@@ -21,3 +21,22 @@ def test_release_workflow_keeps_tag_and_distribution_guards() -> None:
     assert "--verify-tag" in release
     assert "RELEASE_TAG" in release
     assert "pypa/gh-action-pypi-publish@release/v1" in publish
+
+
+def test_standalone_workflows_build_every_native_target() -> None:
+    standalone = (ROOT / ".github" / "workflows" / "standalone.yml").read_text(encoding="utf-8")
+    release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+
+    for workflow in (standalone, release):
+        for runner in (
+            "windows-latest",
+            "ubuntu-latest",
+            "macos-15",
+            "macos-15-intel",
+        ):
+            assert runner in workflow
+        for target in ("windows-x86_64", "linux-x86_64", "macos-arm64", "macos-x86_64"):
+            assert target in workflow
+        assert "scripts/build_standalone.py" in workflow
+    assert "scripts/merge_release_assets.py" in standalone
+    assert "pattern: standalone-*" in release

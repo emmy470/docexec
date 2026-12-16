@@ -4,6 +4,36 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-16
+
+### Added
+
+- Native one-dir standalone programs for Windows x86_64, Linux x86_64,
+  macOS arm64, and macOS x86_64, built on matching GitHub-hosted runners.
+- Platform archives with `BUILD-INFO.json`, versioned filenames, SHA256
+  checksums, and a merged `manifest.json`.
+- A `standalone` workflow that builds and smoke-tests all four targets and
+  rejects an incomplete platform manifest.
+- Build and release scripts for PyInstaller packaging, archive round-trip
+  verification, manifest aggregation, and `SHA256SUMS` generation.
+- Standalone installation, integrity, runtime, and unsigned-artifact
+  documentation.
+
+### Changed
+
+- The release workflow now publishes the four standalone archives, the Python
+  wheel, the source distribution, `manifest.json`, and `SHA256SUMS` together.
+- Frozen executables no longer reuse the PyInstaller bootloader as a Python
+  interpreter for `python` fences; they select `python3` or `python` from the
+  target system's `PATH`.
+
+### Security
+
+- Standalone artifacts are not code-signed or notarized. Windows SmartScreen
+  and macOS Gatekeeper may warn about or reject them; users are directed to
+  verify the release checksums and are not told that the system trusts the
+  binaries.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

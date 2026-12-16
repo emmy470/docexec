@@ -85,6 +85,23 @@ the comment, remove that permission and set `comment: false`. Avoid
 `pull_request_target` for untrusted code unless you have separately designed a
 secure checkout and command boundary.
 
+## Standalone artifacts
+
+The v0.3 Windows, Linux, and macOS archives bundle a Python runtime and
+docexec's dependencies, but they do not change the command-execution boundary.
+A documented command still runs as a child process with the current user's
+permissions.
+
+The artifacts are unsigned. Windows Authenticode, Apple Developer ID, and
+Apple notarization are not available for these builds, so SmartScreen or
+Gatekeeper may warn about or block an archive. A release download is not
+automatically trusted by the operating system.
+
+Use the release `SHA256SUMS` and `manifest.json` to verify the archive and its
+build metadata before extraction. A checksum obtained from the same untrusted
+channel is still not a signature; use PyPI or build from source when a trusted
+upgrade path is required.
+
 ## Reporting a security issue
 
 Do not include secrets or exploit details in a public issue. Use GitHub's

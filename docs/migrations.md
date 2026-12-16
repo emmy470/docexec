@@ -1,5 +1,27 @@
 # Migration notes
 
+## From 0.2.x to 0.3.0
+
+The configuration, annotation, CLI, exit-code, and JSON report contracts are
+unchanged. Version 0.3 adds standalone archives and keeps PyPI as the primary
+distribution channel.
+
+### Standalone `python` fences use an external interpreter
+
+The standalone program bundles the Python runtime needed to run docexec itself,
+but it does not treat that embedded runtime as a user-facing Python
+interpreter. A `python` fence is executed with `python3` or `python` from the
+target system's `PATH`. A missing interpreter produces a skip with a reason.
+Install Python or select one explicitly with `--python` when a document needs
+Python examples.
+
+### Standalone archives are unsigned
+
+Windows Authenticode, Apple Developer ID, and notarization are not applied to
+the v0.3 archives. Verify `SHA256SUMS` and `manifest.json`, and do not assume
+that the operating system trusts the executable. The execution boundary is
+unchanged: documented commands are not sandboxed.
+
 ## From 0.1.x to 0.2.0
 
 The annotation syntax and the `check`, `list`, and `init` command names remain

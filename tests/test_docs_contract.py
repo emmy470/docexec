@@ -35,6 +35,7 @@ def test_readme_and_docs_use_registered_commands() -> None:
         ROOT / "docs" / "configuration.md",
         ROOT / "docs" / "migrations.md",
         ROOT / "docs" / "issue-triage.md",
+        ROOT / "docs" / "standalone.md",
     ]
 
     for source in sources:
@@ -73,6 +74,7 @@ def test_issue_forms_collect_reproduction_evidence() -> None:
 def test_drift_and_platform_workflows_are_present() -> None:
     drift = (ROOT / ".github" / "workflows" / "docs-drift.yml").read_text(encoding="utf-8")
     platform = (ROOT / ".github" / "workflows" / "platform-smoke.yml").read_text(encoding="utf-8")
+    standalone = (ROOT / ".github" / "workflows" / "standalone.yml").read_text(encoding="utf-8")
 
     assert "docexec check examples/cli-tool/README.md" in drift
     assert "examples/python-native/README.md" in drift
@@ -83,6 +85,26 @@ def test_drift_and_platform_workflows_are_present() -> None:
         assert runner in platform
     assert "docexec --version" in platform
     assert "docexec --help" in platform
+    assert "macos-15-intel" in standalone
+    assert "archive" in (ROOT / "scripts" / "build_standalone.py").read_text(encoding="utf-8")
+
+
+def test_standalone_documentation_states_integrity_limits() -> None:
+    text = (ROOT / "docs" / "standalone.md").read_text(encoding="utf-8")
+
+    for phrase in (
+        "Windows x86_64",
+        "Linux x86_64",
+        "macOS arm64",
+        "macOS x86_64",
+        "unsigned",
+        "SHA256SUMS",
+        "manifest.json",
+        "python3",
+        "Gatekeeper",
+        "SmartScreen",
+    ):
+        assert phrase in text
 
 
 def test_configuration_and_report_contracts_are_documented() -> None:

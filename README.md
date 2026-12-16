@@ -13,6 +13,7 @@
 
 [![CI](https://github.com/emmy470/docexec/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/emmy470/docexec/actions/workflows/ci.yml?query=branch%3Amain)
 [![PyPI](https://img.shields.io/pypi/v/docexec.svg)](https://pypi.org/project/docexec/)
+[![Standalone releases](https://img.shields.io/github/v/release/emmy470/docexec?label=standalone)](https://github.com/emmy470/docexec/releases/latest)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![License MIT](https://img.shields.io/badge/License-MIT-20765C.svg)](https://github.com/emmy470/docexec/blob/main/LICENSE)
 
@@ -37,6 +38,15 @@ docexec --version
 ```shell
 uv tool install docexec
 ```
+
+`v0.3` 同时提供无需安装 Python 的独立程序：
+
+- Windows x86_64
+- Linux x86_64
+- macOS arm64
+- macOS x86_64
+
+从 [GitHub Releases](https://github.com/emmy470/docexec/releases/latest) 下载对应 one-dir 压缩包。产物未做代码签名，运行前应使用 `SHA256SUMS` 与 `manifest.json` 校验；`python` 代码块仍需要目标系统 `PATH` 中的 Python 解释器。详见 [独立程序说明](docs/standalone.md)。
 
 ## 快速开始
 
@@ -85,7 +95,7 @@ docexec init README.md
 | `docexec list [PATHS...]` | 列出命令块、语言、行号与已解析的注解 |
 | `docexec --help` | 查看命令与参数 |
 
-`v0.2` 支持在仓库根目录放置 `docexec.toml`，用版本化配置声明默认路径、忽略规则、超时和 Python 解释器：
+`v0.3` 支持在仓库根目录放置 `docexec.toml`，用版本化配置声明默认路径、忽略规则、超时和 Python 解释器：
 
 ```toml
 version = 1
@@ -165,7 +175,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v0.2.0
+      - uses: emmy470/docexec@v0.3.0
         with:
           paths: README.md,docs
           comment: true
@@ -196,9 +206,10 @@ jobs:
 2. **能跑 Windows 命令吗？** 支持 `powershell` 与 `cmd` 语言块；Windows 下缺少 bash 时会跳过并提示。
 3. **会执行危险命令吗？** 会。docexec 执行的是文档里的真实命令，不是沙箱。它会缩小环境变量范围并默认清理代理配置，但不能限制文件读写、网络连接或子进程权限；请只在可信仓库和一次性 CI runner 中运行。
 4. **和 doctest 有什么区别？** doctest 检查 Python 交互示例；docexec 面向 README、部署文档和多语言命令行示例。
-5. **支持哪些文件？** v0.2 支持 `.md`、`.mdx` 与 `.rst`。`python` 代码块会交给选定 Python 解释器执行；如果文档写的是 shell 命令，请使用 `bash`/`shell` 标签。
+5. **支持哪些文件？** v0.3 支持 `.md`、`.mdx` 与 `.rst`。`python` 代码块会交给选定 Python 解释器执行；如果文档写的是 shell 命令，请使用 `bash`/`shell` 标签。
+6. **独立程序需要 Python 吗？** 启动和执行 shell 块不需要；`python` 代码块仍查找目标系统 `PATH` 中的 `python3` 或 `python`。独立程序未签名，系统可能显示安全警告，请先用发布页的 `SHA256SUMS` 校验。
 
-配置格式与校验规则见 [配置契约](docs/configuration.md)，升级差异见 [迁移说明](docs/migrations.md)，JSON 字段见 [报告格式](docs/json-report.md)。更多边界与安全说明见 [安全边界](docs/security.md) 与 [FAQ](docs/faq.md)。
+配置格式与校验规则见 [配置契约](docs/configuration.md)，升级差异见 [迁移说明](docs/migrations.md)，JSON 字段见 [报告格式](docs/json-report.md)，独立程序见 [独立程序说明](docs/standalone.md)。更多边界与安全说明见 [安全边界](docs/security.md) 与 [FAQ](docs/faq.md)。
 
 ## 路线图
 
@@ -206,7 +217,7 @@ jobs:
 
 - v0.1：Markdown/MDX 代码块执行、断言、GitHub Action 与 PR 评论
 - v0.2：稳定配置契约、Python 块原生执行、`.rst`、稳定 JSON 字段与三平台 CLI smoke
-- v0.3：Windows/Linux/macOS 独立程序与校验清单
+- v0.3：Windows/Linux/macOS 四平台独立程序、校验清单与原生 runner smoke
 - v0.4：GitLab CI、pre-commit、OCI 镜像与 Action 加固
 - v1.0：稳定配置/报告 schema、签名产物与完整兼容性承诺
 

@@ -31,6 +31,7 @@ def test_changelog_has_v010_and_author_credit() -> None:
 
     assert "## [0.1.0] - 2026-12-15" in text
     assert "## [0.2.0] - 2026-12-16" in text
+    assert "## [0.3.0] - 2026-12-16" in text
     assert "https://github.com/emmy470" in text
     assert "https://gitee.com/KingSleyF" in text
 
@@ -44,3 +45,19 @@ def test_release_workflows_use_verified_publishing() -> None:
     assert "id-token: write" in publish
     assert "--verify-tag" in release
     assert "release-notes.md" in release
+    assert "manifest.json" in release
+    assert "SHA256SUMS" in release
+    assert "scripts/merge_release_assets.py" in release
+    for target in ("windows-x86_64", "linux-x86_64", "macos-arm64", "macos-x86_64"):
+        assert target in release
+
+
+def test_readme_links_to_standalone_instructions() -> None:
+    chinese = (ROOT / "README.md").read_text(encoding="utf-8")
+    english = (ROOT / "README.en.md").read_text(encoding="utf-8")
+
+    assert "docs/standalone.md" in chinese
+    assert "docs/standalone.md" in english
+    assert "SHA256SUMS" in chinese
+    assert "SHA256SUMS" in english
+    assert "unsigned" in english.lower()
