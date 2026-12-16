@@ -20,8 +20,11 @@ All notable changes to `docexec` are documented here. The format follows
 
 ### Security
 
-- Host credentials are not inherited by default; only allowlisted runtime variables are passed to commands.
-- Network-dependent blocks must explicitly declare `allow-network`.
+- Host environment is not copied wholesale; only allowlisted runtime variables and explicit
+  `require-env` values are passed. `GITHUB_*` / `RUNNER_*` may contain credentials and should be
+  treated as sensitive.
+- `allow-network` only suppresses the default `NO_PROXY=*` setting; it does not copy proxy values
+  from the parent and is not a network-isolation switch.
 
 ## 作者与致谢
 

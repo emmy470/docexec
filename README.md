@@ -126,7 +126,7 @@ mytool --help
 | `require-env VAR1,VAR2` | 缺少环境变量时跳过 |
 | `timeout <seconds>` | 覆盖默认的 60 秒超时 |
 | `cwd <dir>` | 指定工作目录，默认为仓库根目录 |
-| `allow-network` | 声明该块依赖网络，报告中会标注 |
+| `allow-network` | 声明该块依赖网络；关闭默认的 `NO_PROXY=*` 处理，但不会创建或隔离网络 |
 | `check-exists <cmd>` | 只检查命令是否在 `PATH` 中可用 |
 
 支持 `bash`、`sh`、`shell`、`console`、`python`、`powershell` 和 `cmd` 语言标签。未注解的命令块按默认规则执行，期望退出码为 `0`。
@@ -157,7 +157,7 @@ jobs:
 
 `comment: true` 会在 PR 中创建或更新报告评论；不需要评论时去掉 `pull-requests: write` 权限并把 `comment` 设为 `false`。[Action 文档](docs/github-action.md)
 
-默认不注入凭据、不启用网络；依赖外网的命令块需要显式声明 `allow-network`，并建议配合 `skip-reason` 或 mock 使用。
+默认不会把整个宿主环境复制给子进程，只透传白名单变量和显式 `require-env` 的变量；需要联网的块可声明 `allow-network`，它只会关闭默认的 `NO_PROXY=*` 处理，不会复制父进程的代理变量，也不会开放网络。这不是网络或文件系统沙箱：普通块仍可直接联网，也能按当前进程权限读写文件。依赖外网时建议使用一次性 runner，并配合 `skip-reason` 或 mock。
 
 ## 谁在用
 
@@ -177,11 +177,11 @@ jobs:
 
 1. **会不会误报？** 支持 `skip`、`skip-reason` 和 `require-env` 豁免；未注解块使用宽松的默认规则。
 2. **能跑 Windows 命令吗？** 支持 `powershell` 与 `cmd` 语言块；Windows 下缺少 bash 时会跳过并提示。
-3. **会执行危险命令吗？** 默认不注入凭据、不启用网络，执行环境只透传白名单变量。建议在 CI 的一次性 runner 中运行。
+3. **会执行危险命令吗？** 会。docexec 执行的是文档里的真实命令，不是沙箱。它会缩小环境变量范围并默认清理代理配置，但不能限制文件读写、网络连接或子进程权限；请只在可信仓库和一次性 CI runner 中运行。
 4. **和 doctest 有什么区别？** doctest 检查 Python 交互示例；docexec 面向 README、部署文档和多语言命令行示例。
 5. **支持哪些文件？** v0.1 支持 `.md` 与 `.mdx`，`.rst` 在后续版本提供。
 
-更多边界与安全说明见 [FAQ](docs/faq.md)。
+更多边界与安全说明见 [安全边界](docs/security.md) 与 [FAQ](docs/faq.md)。
 
 ## 路线图
 

@@ -19,14 +19,26 @@ The report keeps the block and the reason visible instead of silently dropping i
 ## Can I require a secret without leaking it?
 
 Declare `require-env` so the block is skipped when the variable is absent. When
-present, only variables explicitly requested by that block are passed through.
-Other host credentials remain outside the child environment.
+present, the variable is passed through explicitly. This is not a secret
+vault: the child process can read the value, and command output may expose it
+unless you keep it out of the command and assertions.
 
 ## Is network access blocked?
 
-Docexec does not inject proxy credentials and strips inherited proxy settings.
-It cannot provide kernel-level network isolation, so blocks that need network
-must declare `allow-network` and should use a disposable CI runner.
+No. `allow-network` is a declaration, not a switch: it suppresses the default
+`NO_PROXY=*` setting. It does not copy inherited proxy values into the child
+unless you explicitly require them. Docexec cannot provide kernel-level
+network isolation, so a block can open sockets even without the directive. Use
+a disposable CI runner or an external sandbox for untrusted documents.
+
+## Can a documented command modify files?
+
+Yes. Docexec sets the default working directory to the repository root and
+keeps a `cwd` directive inside that root, but it does not sandbox the process.
+The command can read or write anywhere the current user can. Run write-heavy
+or installation commands only on a disposable runner, and use
+[`skip` and `skip-reason`](security.md) for examples that need a real
+environment.
 
 ## What happens when a command times out?
 
@@ -54,3 +66,5 @@ apply them manually.
 ## Which documentation formats are supported?
 
 Version 0.1 supports `.md` and `.mdx`. `.rst` support is planned for v0.2.
+
+For the complete execution boundary, see [Security](security.md).
