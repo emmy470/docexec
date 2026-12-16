@@ -40,10 +40,10 @@ platform matrix below.
 
 | Platform | Wheel/CLI | Standalone program | Evidence |
 | --- | --- | --- | --- |
-| Linux x86_64 | Available | Planned v0.3 | GitHub CI |
-| Windows x86_64 | Available | Planned v0.3 | Local tests; platform smoke planned |
-| macOS arm64 | Available through Python | Planned v0.3 | Platform smoke planned |
-| macOS x86_64 | Available through Python | Planned v0.3 | Platform smoke planned |
+| Linux x86_64 | Available | Planned v0.3 | GitHub CI + platform smoke passed |
+| Windows x86_64 | Available | Planned v0.3 | Local tests + platform smoke passed |
+| macOS (`macos-latest`) | Available through Python | Planned v0.3 | Platform smoke passed; archive not published |
+| macOS Intel x86_64 | Available through Python | Planned v0.3 | Not yet verified in CI |
 
 Standalone programs mean a packaged executable that does not require a
 separate Python installation. They still use the target system's `bash`,
