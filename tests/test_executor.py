@@ -4,8 +4,9 @@ from pathlib import Path
 
 import pytest
 
+import docexec.runner.executor as executor_module
 from docexec.runner.env import build_env
-from docexec.runner.executor import execute, resolve_cwd, truncate_tail
+from docexec.runner.executor import decode_output, execute, resolve_cwd, truncate_tail
 
 ROOT = Path(__file__).resolve().parents[1]
 ENV = build_env(base=os.environ)
@@ -83,3 +84,40 @@ def test_resolve_cwd_rejects_escape() -> None:
 def test_resolve_cwd_rejects_missing_directory() -> None:
     with pytest.raises(ValueError, match="does not exist"):
         resolve_cwd(ROOT, "missing-dir")
+
+
+def test_execute_decodes_unicode_output() -> None:
+    env = dict(ENV, PYTHONIOENCODING="utf-8")
+    execution = execute(
+        [sys.executable, "-c", "print('中文输出')"],
+        cwd=ROOT,
+        env=env,
+        timeout_s=10,
+    )
+
+    assert execution.stdout == "中文输出\n"
+
+
+def test_decode_output_prefers_utf8() -> None:
+    assert decode_output("中文输出\n".encode()) == "中文输出\n"
+
+
+def test_decode_output_uses_windows_fallback_for_legacy_encodings(monkeypatch) -> None:
+    monkeypatch.setattr(executor_module, "_IS_WINDOWS", True)
+    monkeypatch.setattr(
+        executor_module.locale,
+        "getpreferredencoding",
+        lambda do_setlocale=True: "gbk",
+    )
+
+    assert decode_output("中文输出\n".encode("gbk")) == "中文输出\n"
+
+
+def test_decode_output_normalizes_newlines() -> None:
+    assert decode_output(b"one\r\ntwo\rthree\n") == "one\ntwo\nthree\n"
+
+
+def test_decode_output_replaces_undecodable_bytes(monkeypatch) -> None:
+    monkeypatch.setattr(executor_module, "_IS_WINDOWS", False)
+
+    assert decode_output(b"\xff\xfe") == "\ufffd\ufffd"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import ipaddress
 import json
 import re
@@ -27,6 +28,7 @@ _RST_DIRECTIVE_TARGET = re.compile(r"^[ \t]*\.\.[ \t]+(?:image|figure)::[ \t]+(\
 _RST_EMBEDDED = re.compile(r"`[^`\n]*<([^>]+)>`_{1,2}")
 _RST_CODE = re.compile(r"^(?P<indent>[ \t]*)\.\.\s+(?:code|code-block)::")
 _WINDOWS_ABSOLUTE = re.compile(r"^[A-Za-z]:[\\/]")
+_MD_ESCAPE = re.compile(r"\\([!\"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~])")
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,9 +64,39 @@ def _relative_name(path: Path, root: Path) -> str:
         return path.resolve().as_posix()
 
 
-def _markdown_line(lines: list[str], start: int, end: int, cursor: int, target: str) -> int:
+def _unescape_markdown(value: str) -> str:
+    return _MD_ESCAPE.sub(r"\1", value)
+
+
+def _search_terms(target: str, *, label: str = "") -> tuple[str, ...]:
+    terms: set[str] = set()
+    for value in (target, urllib.parse.unquote(target)):
+        for candidate in (value, html.unescape(value)):
+            if candidate:
+                terms.add(candidate)
+                terms.add(_unescape_markdown(candidate))
+    if label:
+        bracketed = f"[{label}]"
+        terms.add(bracketed)
+        terms.add(_unescape_markdown(bracketed))
+    return tuple(terms)
+
+
+def _line_matches(line: str, terms: tuple[str, ...]) -> bool:
+    variants = {
+        line,
+        html.unescape(line),
+        _unescape_markdown(line),
+        _unescape_markdown(html.unescape(line)),
+    }
+    return any(term in variant for term in terms for variant in variants)
+
+
+def _markdown_line(
+    lines: list[str], start: int, end: int, cursor: int, terms: tuple[str, ...]
+) -> int:
     for index in range(cursor, min(end, len(lines))):
-        if target in lines[index]:
+        if _line_matches(lines[index], terms):
             return index + 1
     return start + 1
 
@@ -78,16 +110,32 @@ def _extract_markdown_links(text: str, file: str) -> list[LinkCandidate]:
             continue
         start, end = token.map
         cursor = start
-        for child in token.children:
+        children = token.children
+        index = 0
+        while index < len(children):
+            child = children[index]
+            label_parts: list[str] = []
             if child.type == "link_open":
                 target = child.attrGet("href")
+                probe = index + 1
+                while probe < len(children) and children[probe].type != "link_close":
+                    if children[probe].content:
+                        label_parts.append(children[probe].content)
+                    probe += 1
+                index = probe + 1
             elif child.type == "image":
                 target = child.attrGet("src")
+                for grandchild in child.children or []:
+                    if grandchild.content:
+                        label_parts.append(grandchild.content)
+                index += 1
             else:
+                index += 1
                 continue
             if not isinstance(target, str) or not target:
                 continue
-            line = _markdown_line(lines, start, end, cursor, target)
+            terms = _search_terms(target, label="".join(label_parts))
+            line = _markdown_line(lines, start, end, cursor, terms)
             cursor = max(start, line - 1)
             results.append(LinkCandidate(file=file, line=line, target=target))
     return results
@@ -213,7 +261,10 @@ def _is_forbidden_address(address: ipaddress.IPv4Address | ipaddress.IPv6Address
 
 
 def _validate_remote_url(url: str, *, allow_private_network: bool) -> None:
-    parsed = urllib.parse.urlsplit(url)
+    try:
+        parsed = urllib.parse.urlsplit(url)
+    except ValueError as exc:
+        raise LinkSecurityError(f"invalid URL: {exc}") from exc
     if parsed.scheme.lower() not in {"http", "https"}:
         raise LinkSecurityError("only http and https links can be checked online")
     if parsed.username is not None or parsed.password is not None:
@@ -282,11 +333,14 @@ def check_remote_url(
         _SafeRedirectHandler(allow_private_network=allow_private_network)
     )
     for method in ("HEAD", "GET"):
-        request = urllib.request.Request(
-            url,
-            method=method,
-            headers={"User-Agent": "docexec-link-check", "Accept": "*/*"},
-        )
+        try:
+            request = urllib.request.Request(
+                url,
+                method=method,
+                headers={"User-Agent": "docexec-link-check", "Accept": "*/*"},
+            )
+        except ValueError as exc:
+            return False, None, f"invalid URL: {exc}"
         try:
             with opener.open(request, timeout=timeout_s) as response:
                 status = int(response.status)
@@ -339,9 +393,26 @@ def check_documents(
     remote_groups: dict[str, list[int]] = {}
     for index, (candidate, document) in enumerate(candidates):
         target = candidate.target.strip()
-        parsed = urllib.parse.urlsplit(target)
+        try:
+            parsed = urllib.parse.urlsplit(target)
+        except ValueError as exc:
+            remote_target = target.lower().startswith(("http://", "https://", "//"))
+            results[index] = LinkResult(
+                file=candidate.file,
+                line=candidate.line,
+                target=target,
+                kind="remote" if remote_target else "local",
+                status="skip" if remote_target and not online else "fail",
+                message=(
+                    "online checks disabled; pass --online"
+                    if remote_target and not online
+                    else f"invalid URL: {exc}"
+                ),
+            )
+            continue
         scheme = parsed.scheme.lower()
         remote_url = f"https:{target}" if target.startswith("//") else target
+        remote_url = remote_url.split("#", 1)[0]
 
         if not target or target.startswith("#"):
             results[index] = LinkResult(

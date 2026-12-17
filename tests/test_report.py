@@ -274,3 +274,54 @@ def test_tail_lines_keeps_the_end() -> None:
     tail = tail_lines(text, 5)
 
     assert tail.splitlines() == ["line 25", "line 26", "line 27", "line 28", "line 29"]
+
+
+def test_console_report_prints_bracketed_text_literally() -> None:
+    block = DocBlock(
+        file="docs/[draft].md",
+        line=4,
+        lang="bash",
+        code="echo x\n",
+        code_start_line=5,
+    )
+    report = Report(
+        items=[
+            ReportItem(
+                block=block,
+                result=BlockResult(
+                    file=block.file,
+                    line=block.line,
+                    status="fail",
+                    exit_code=1,
+                    duration_ms=2,
+                    failures=["stdout does not contain '[/]'"],
+                ),
+            )
+        ],
+        duration_ms=2,
+        ignored_paths=[IgnoredPath(path="docs/[old].md", kind="file", pattern="docs/[old].md")],
+        baseline=BaselineReport(
+            path="baseline.json",
+            loaded=True,
+            entries=1,
+            stale=[
+                BaselineEntry(
+                    file="docs/[old].md",
+                    lang="bash",
+                    fingerprint="sha256:" + "a" * 64,
+                    occurrence=1,
+                    reason="see [/] note",
+                )
+            ],
+        ),
+    )
+    buffer = StringIO()
+    console = Console(file=buffer, force_terminal=False, width=200)
+
+    print_report(report, console)
+
+    text = buffer.getvalue()
+    assert "[/]" in text
+    assert "docs/[draft].md" in text
+    assert "docs/[old].md" in text
+    assert "see [/] note" in text

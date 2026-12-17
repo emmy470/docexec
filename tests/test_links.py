@@ -229,3 +229,61 @@ def test_cli_links_validates_options(tmp_path: Path, monkeypatch) -> None:
     assert runner.invoke(app, ["links", "--timeout", "0"]).exit_code == 2
     assert runner.invoke(app, ["links", "--jobs", "0"]).exit_code == 2
     assert runner.invoke(app, ["links", "--format", "xml"]).exit_code == 2
+
+
+def test_markdown_link_line_numbers_for_encoded_targets_and_references(
+    tmp_path: Path,
+) -> None:
+    document = tmp_path / "README.md"
+    document.write_text(
+        "# Title\n"
+        "\n"
+        "Intro line\n"
+        "[file](<docs/my file.md>) after\n"
+        "\n"
+        "Paragraph starts\n"
+        "second line [reference][site]\n"
+        "\n"
+        "[site]: docs/guide.md\n",
+        encoding="utf-8",
+    )
+
+    links = extract_links(document, root=tmp_path)
+
+    assert [(link.line, link.target) for link in links] == [
+        (4, "docs/my%20file.md"),
+        (7, "docs/guide.md"),
+    ]
+
+
+def test_malformed_remote_url_is_reported_without_aborting(tmp_path: Path) -> None:
+    document = tmp_path / "guide.rst"
+    document.write_text("Title\n=====\n\n.. _bad: http://[::1\n", encoding="utf-8")
+
+    results, _duration = check_documents([document], root=tmp_path, online=True, timeout_s=0.1)
+
+    assert len(results) == 1
+    assert results[0].status == "fail"
+    assert results[0].kind == "remote"
+    assert "invalid URL" in results[0].message
+
+    ok, status_code, message = check_remote_url("http://[::1", timeout_s=0.1)
+    assert ok is False
+    assert status_code is None
+    assert "invalid URL" in message
+
+
+def test_cli_links_reports_malformed_url_as_link_failure(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "guide.rst").write_text(
+        "Title\n=====\n\n.. _bad: http://[::1\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+
+    result = runner.invoke(app, ["links", "guide.rst", "--online", "--format", "json"])
+    payload = json.loads(result.output)
+
+    assert result.exit_code == 1
+    assert payload["summary"]["fail"] == 1
+    assert payload["links"][0]["status"] == "fail"
+    assert "invalid URL" in payload["links"][0]["message"]

@@ -4,9 +4,9 @@
 targets below are rolling goals, not calendar guarantees. A release is marked
 complete only after the checks in [Quality gates](#quality-gates) pass.
 
-Current release: **v0.5.0** (2026-12-16). Explicit baselines, auditable ignore
-rules, JSON report schema v2, a separate opt-in link checker, and documented
-extension boundaries build on the v0.4 CI ecosystem.
+Current release: **v0.5.1** (2026-12-17). A compatibility-preserving
+maintenance release that hardens cross-platform output decoding, baseline
+writes, link checking, release output safety, and GitHub Action isolation.
 
 ## Product principles
 

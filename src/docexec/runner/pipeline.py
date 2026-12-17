@@ -64,6 +64,8 @@ def run_block(
         allow_network=block.first("allow-network") is not None,
         base=source,
     )
+    if block.lang.lower() == "python":
+        env.setdefault("PYTHONIOENCODING", "utf-8")
     if block.get_all("check-exists"):
         return evaluate_exists(block, env)
 

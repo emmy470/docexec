@@ -34,6 +34,7 @@ def test_changelog_has_v010_and_author_credit() -> None:
     assert "## [0.3.0] - 2026-12-16" in text
     assert "## [0.4.0] - 2026-12-16" in text
     assert "## [0.5.0] - 2026-12-16" in text
+    assert "## [0.5.1] - 2026-12-17" in text
     assert "https://github.com/emmy470" in text
     assert "https://gitee.com/KingSleyF" in text
 

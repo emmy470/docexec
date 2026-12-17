@@ -1,5 +1,26 @@
 # Migration notes
 
+## From 0.5.0 to 0.5.1
+
+No configuration, annotation, report-schema, or baseline-format changes are
+required. Version 0.5.1 contains bug fixes only:
+
+- Windows subprocess output now decodes non-UTF-8 console encodings instead of
+  replacing characters and normalizes line endings to LF; `python` blocks
+  request UTF-8 stdio by default.
+- `check-exists` checks only the filtered `PATH` of the block. If the block
+  environment has no `PATH`, the check fails instead of consulting the host
+  environment.
+- Baseline capture validates entries before writing and replaces the target
+  file atomically. Malformed remote URLs are reported as link failures rather
+  than aborting the link check.
+- GitHub Action checks no longer inherit workflow control files such as
+  `GITHUB_ENV` or `GITHUB_STEP_SUMMARY`; job summaries are capped by UTF-8
+  byte length.
+
+CI examples in this repository now pin `v0.5.1`. Existing `v0.5.0` tags and
+baseline files remain valid.
+
 ## From 0.4.x to 0.5.0
 
 ### Configuration version 1 remains valid

@@ -15,7 +15,14 @@ from pathlib import Path
 COMMENT_MARKER = "<!-- docexec-report -->"
 GITHUB_ACTIONS_LOGIN = "github-actions[bot]"
 MAX_COMMENT_CHARS = 60_000
-MAX_SUMMARY_CHARS = 900_000
+MAX_SUMMARY_BYTES = 900_000
+EXCLUDED_ACTION_ENV = {
+    "GITHUB_TOKEN",
+    "GITHUB_ENV",
+    "GITHUB_OUTPUT",
+    "GITHUB_PATH",
+    "GITHUB_STEP_SUMMARY",
+}
 VALID_FAIL_ON = {"fail", "never"}
 
 CheckRunner = Callable[[list[str]], subprocess.CompletedProcess[str]]
@@ -52,10 +59,8 @@ def build_command(
 
 
 def check_environment(env: Mapping[str, str]) -> dict[str, str]:
-    """Keep the comment credential out of the command runner's process tree."""
-    child_env = dict(env)
-    child_env.pop("GITHUB_TOKEN", None)
-    return child_env
+    """Keep credentials and workflow control files out of the command runner."""
+    return {key: value for key, value in env.items() if key.upper() not in EXCLUDED_ACTION_ENV}
 
 
 def run_check(command: list[str]) -> subprocess.CompletedProcess[str]:
@@ -111,11 +116,19 @@ def _comment_text(report: str) -> str:
     return f"{COMMENT_MARKER}\n{report}"
 
 
+def _truncate_utf8(text: str, max_bytes: int) -> str:
+    raw = text.encode("utf-8")
+    if len(raw) <= max_bytes:
+        return text
+    return raw[:max_bytes].decode("utf-8", errors="ignore")
+
+
 def _summary_text(report: str) -> str:
-    if len(report) <= MAX_SUMMARY_CHARS:
+    if len(report.encode("utf-8")) <= MAX_SUMMARY_BYTES:
         return report
     note = "\n\n_Report truncated in the job summary. See `report_path` for the full output._\n"
-    return report[: MAX_SUMMARY_CHARS - len(note)] + note
+    budget = MAX_SUMMARY_BYTES - len(note.encode("utf-8"))
+    return _truncate_utf8(report, budget) + note
 
 
 def _api_request(
