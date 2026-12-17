@@ -203,3 +203,30 @@ def test_check_exists_uses_env_path(monkeypatch) -> None:
     evaluate_exists(make_block(("check-exists", "tool")), {"PATH": "/custom/bin"})
 
     assert seen == {"command": "tool", "path": "/custom/bin"}
+
+
+def test_check_exists_does_not_fall_back_to_host_path(monkeypatch) -> None:
+    def unexpected_which(command: str, path: str | None = None) -> str:
+        raise AssertionError("shutil.which must not be called without an environment PATH")
+
+    monkeypatch.setattr("docexec.assertions.builtin.shutil.which", unexpected_which)
+
+    result = evaluate_exists(make_block(("check-exists", "python")), {})
+
+    assert result.status == "fail"
+    assert result.failures == ["command 'python' not found on PATH"]
+
+
+def test_check_exists_reads_path_case_insensitively(monkeypatch) -> None:
+    seen: dict[str, str | None] = {}
+
+    def fake_which(command: str, path: str | None = None) -> str:
+        seen["command"] = command
+        seen["path"] = path
+        return "/usr/bin/tool"
+
+    monkeypatch.setattr("docexec.assertions.builtin.shutil.which", fake_which)
+
+    evaluate_exists(make_block(("check-exists", "tool")), {"Path": "/custom/bin"})
+
+    assert seen == {"command": "tool", "path": "/custom/bin"}

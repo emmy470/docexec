@@ -238,3 +238,29 @@ def test_check_failure_exit_one_end_to_end(monkeypatch) -> None:
     assert result.exit_code == 1
     assert "失败 1" in result.output
     assert "not found on PATH" in result.output
+
+
+def test_list_renders_bracketed_code_without_markup_errors(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "README.md").write_text(
+        "# Title\n\n```bash\nif [ -f x ]; then echo '[/]'; fi\n```\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+
+    result = runner.invoke(app, ["list", "README.md"])
+
+    assert result.exit_code == 0
+    assert "[/]" in result.output
+
+
+def test_check_console_failure_prints_bracketed_message(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "README.md").write_text(
+        '<!-- docexec: stdout-contains "[/]" -->\n```python\nprint("ok")\n```\n',
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+
+    result = runner.invoke(app, ["check", "README.md"])
+
+    assert result.exit_code == 1
+    assert "[/]" in result.output

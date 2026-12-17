@@ -128,6 +128,7 @@ def test_configuration_and_report_contracts_are_documented() -> None:
     assert "code_start_line" in report
     assert "Compatibility policy" in report
     assert "python` blocks now run" in migration
+    assert "From 0.5.0 to 0.5.1" in migration
     assert "From 0.3.x to 0.4.0" in migration
     assert "From 0.4.x to 0.5.0" in migration
 
@@ -143,4 +144,4 @@ def test_action_and_container_guides_state_permissions_and_boundaries() -> None:
     assert "linux/amd64" in container
     assert "linux/arm64" in container
     assert "not a hardened security" in container
-    assert "Current release: **v0.5.0**" in roadmap
+    assert "Current release: **v0.5.1**" in roadmap

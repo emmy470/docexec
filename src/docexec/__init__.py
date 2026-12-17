@@ -1,3 +1,3 @@
 """docexec: run the commands in your docs as real tests."""
 
-__version__ = "0.5.0"
+__version__ = "0.5.1"

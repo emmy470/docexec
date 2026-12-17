@@ -50,6 +50,23 @@ def write_python_dist(python_dist: Path, *, version: str) -> None:
     (python_dist / f"docexec-{version}.tar.gz").write_bytes(b"sdist")
 
 
+def write_all_platform_fixtures(standalone_dir: Path, *, version: str) -> list[Path]:
+    return [
+        write_platform_fixture(
+            standalone_dir,
+            version=version,
+            platform=platform,
+            arch=arch,
+        )
+        for platform, arch in (
+            ("windows", "x86_64"),
+            ("linux", "x86_64"),
+            ("macos", "arm64"),
+            ("macos", "x86_64"),
+        )
+    ]
+
+
 def test_archive_names_are_stable() -> None:
     assert archive_filename("0.3.0", TARGET_SPECS[("windows", "x86_64")]) == (
         "docexec-v0.3.0-windows-x86_64.zip"
@@ -176,6 +193,47 @@ def test_release_merge_detects_archive_tampering(tmp_path: Path) -> None:
     archive.write_bytes(b"tampered")
 
     with pytest.raises(StandaloneError, match="checksum mismatch"):
+        merge_release_assets(
+            version="0.3.0",
+            standalone_dir=standalone_dir,
+            output_dir=tmp_path / "release",
+        )
+
+
+def test_release_merge_refuses_unexpected_output_without_deleting(tmp_path: Path) -> None:
+    standalone_dir = tmp_path / "standalone"
+    standalone_dir.mkdir()
+    write_all_platform_fixtures(standalone_dir, version="0.3.0")
+    python_dist = tmp_path / "python"
+    write_python_dist(python_dist, version="0.3.0")
+    output_dir = tmp_path / "release"
+    output_dir.mkdir()
+    keep = output_dir / "keep.txt"
+    keep.write_text("keep", encoding="utf-8")
+    expected_archive = output_dir / "docexec-v0.3.0-linux-x86_64.tar.gz"
+    expected_archive.write_bytes(b"old")
+
+    with pytest.raises(StandaloneError, match="unexpected file"):
+        merge_release_assets(
+            version="0.3.0",
+            standalone_dir=standalone_dir,
+            output_dir=output_dir,
+            python_dist=python_dist,
+        )
+
+    assert keep.read_text(encoding="utf-8") == "keep"
+    assert expected_archive.read_bytes() == b"old"
+
+
+def test_release_merge_rejects_boolean_manifest_fields(tmp_path: Path) -> None:
+    standalone_dir = tmp_path / "standalone"
+    standalone_dir.mkdir()
+    paths = write_all_platform_fixtures(standalone_dir, version="0.3.0")
+    payload = json.loads(paths[0].read_text(encoding="utf-8"))
+    payload["schema_version"] = True
+    paths[0].write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(StandaloneError, match="unsupported manifest schema"):
         merge_release_assets(
             version="0.3.0",
             standalone_dir=standalone_dir,

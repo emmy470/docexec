@@ -4,6 +4,36 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-17
+
+### Fixed
+
+- Decode subprocess output as UTF-8 first, then with the Windows locale/OEM
+  fallback, and normalize CRLF/CR line endings so non-UTF-8 consoles no longer
+  produce replacement characters on Windows.
+- Request UTF-8 stdio for `python` blocks by default.
+- Print failure details, baseline reasons, ignored paths, and listed block
+  fields as literal text so bracketed output such as `[/]` cannot crash Rich
+  markup parsing.
+- Isolate `check-exists` lookups to the block's filtered `PATH`, including
+  case-insensitive lookup on Windows, without falling back to the host PATH.
+- Report malformed URLs as link failures instead of aborting the whole link
+  check, and improve line numbers for percent-encoded targets, reference
+  links, HTML entities, and escaped Markdown targets.
+- Validate baseline entries and duplicate keys before writing, use a unique
+  temporary file with atomic replacement and cleanup, and reject out-of-root
+  document paths when capturing baselines.
+- Refuse unexpected files in release output without deleting anything, and
+  reject boolean manifest `schema_version` and size fields.
+- Remove workflow control variables (`GITHUB_ENV`, `GITHUB_OUTPUT`,
+  `GITHUB_PATH`, `GITHUB_STEP_SUMMARY`) from the Action's check subprocess and
+  enforce the job-summary limit in UTF-8 bytes.
+
+### Changed
+
+- The docs-drift workflow now checks repository links with `docexec links`.
+- Current CI examples and release references use `v0.5.1`.
+
 ## [0.5.0] - 2026-12-16
 
 ### Added

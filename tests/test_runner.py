@@ -184,6 +184,32 @@ def test_python_block_runs_with_a_python_interpreter() -> None:
     assert result.stdout.strip() == "3"
 
 
+def test_python_block_keeps_unicode_output() -> None:
+    block = make_block(
+        "print('中文输出')\n",
+        lang="python",
+        directives=(("stdout-contains", "中文输出"),),
+    )
+
+    result = run_block(block, root=ROOT, base_env=BASE_ENV)
+
+    assert result.status == "pass"
+    assert result.stdout == "中文输出\n"
+
+
+def test_python_block_requests_utf8_stdio() -> None:
+    block = make_block(
+        "import os\nprint(os.environ.get('PYTHONIOENCODING'))\n",
+        lang="python",
+        directives=(("stdout-contains", "utf-8"),),
+    )
+
+    result = run_block(block, root=ROOT, base_env=BASE_ENV)
+
+    assert result.status == "pass"
+    assert result.stdout == "utf-8\n"
+
+
 def test_cwd_outside_root_is_an_error() -> None:
     block = make_block("pwd", directives=(("cwd", ".."),))
 

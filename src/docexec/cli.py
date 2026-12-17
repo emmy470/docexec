@@ -12,6 +12,7 @@ from typing import NoReturn
 import typer
 from rich.console import Console
 from rich.table import Table
+from rich.text import Text
 
 from docexec import __version__
 from docexec import baseline as baseline_io
@@ -385,6 +386,7 @@ def list_blocks(
     except (ConfigError, DirectiveError, OSError, ValueError) as exc:
         _fail(str(exc))
 
+    console = Console()
     table = Table(title="docexec blocks")
     table.add_column("位置", no_wrap=True)
     table.add_column("语言", no_wrap=True)
@@ -394,12 +396,12 @@ def list_blocks(
         directives = ", ".join(directive.name for directive in block.directives) or "-"
         first_line = next((line.strip() for line in block.code.splitlines() if line.strip()), "")
         table.add_row(
-            f"{block.file}:{block.line}",
-            block.lang or "-",
-            directives,
-            first_line[:60],
+            Text(f"{block.file}:{block.line}"),
+            Text(block.lang or "-"),
+            Text(directives),
+            Text(first_line[:60]),
         )
-    Console().print(table)
+    console.print(table)
     _echo_ignored(ignored_paths)
 
 

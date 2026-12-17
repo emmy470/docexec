@@ -65,11 +65,17 @@ def test_action_does_not_forward_the_comment_token_to_docexec() -> None:
         {
             "PATH": "/bin",
             "GITHUB_TOKEN": "secret",
+            "github_token": "secret-lowercase",
+            "GITHUB_ENV": "/tmp/github-env",
+            "GITHUB_OUTPUT": "/tmp/github-output",
+            "GITHUB_PATH": "/tmp/github-path",
+            "GITHUB_STEP_SUMMARY": "/tmp/github-summary",
+            "GITHUB_SHA": "abc123",
             "DOEXEC_FAIL_ON": "fail",
         }
     )
 
-    assert child == {"PATH": "/bin", "DOEXEC_FAIL_ON": "fail"}
+    assert child == {"PATH": "/bin", "GITHUB_SHA": "abc123", "DOEXEC_FAIL_ON": "fail"}
 
 
 def test_action_writes_summary_outputs_and_report(tmp_path: Path) -> None:
@@ -153,6 +159,13 @@ def test_action_summary_has_a_limit() -> None:
     text = _summary_text("x" * 1_000_000)
 
     assert len(text) <= 900_000
+    assert "report_path" in text
+
+
+def test_action_summary_limit_is_byte_bounded_for_multibyte_text() -> None:
+    text = _summary_text("中文" * 400_000)
+
+    assert len(text.encode("utf-8")) <= 900_000
     assert "report_path" in text
 
 

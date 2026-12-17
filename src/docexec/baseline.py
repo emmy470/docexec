@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import uuid
 from collections import Counter
 from collections.abc import Sequence
+from contextlib import suppress
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
@@ -32,6 +35,8 @@ def _entry_file(value: object, *, context: str) -> str:
     if not isinstance(value, str) or not value:
         raise BaselineError(f"{context}.file must be a non-empty relative path")
     normalized = _normalize_file(value)
+    if not normalized or normalized == ".":
+        raise BaselineError(f"{context}.file must be a non-empty relative path")
     if (
         normalized.startswith("/")
         or PureWindowsPath(normalized).drive
@@ -45,6 +50,29 @@ def _unknown_keys(value: dict[str, Any], allowed: set[str], *, context: str) -> 
     unknown = sorted(set(value) - allowed)
     if unknown:
         raise BaselineError(f"unknown {context} key(s): {', '.join(unknown)}")
+
+
+def _validate_entry(entry: BaselineEntry, *, context: str) -> BaselineEntry:
+    file = _entry_file(entry.file, context=context)
+    if not isinstance(entry.lang, str):
+        raise BaselineError(f"{context}.lang must be a string")
+    if not isinstance(entry.fingerprint, str) or not _FINGERPRINT_RE.fullmatch(entry.fingerprint):
+        raise BaselineError(f"{context}.fingerprint must be sha256:<64 lowercase hex>")
+    if (
+        isinstance(entry.occurrence, bool)
+        or not isinstance(entry.occurrence, int)
+        or entry.occurrence <= 0
+    ):
+        raise BaselineError(f"{context}.occurrence must be an integer greater than 0")
+    if not isinstance(entry.reason, str) or not entry.reason.strip():
+        raise BaselineError(f"{context}.reason must be a non-empty string")
+    return BaselineEntry(
+        file=file,
+        lang=entry.lang,
+        fingerprint=entry.fingerprint,
+        occurrence=entry.occurrence,
+        reason=entry.reason.strip(),
+    )
 
 
 def resolve_baseline_path(raw_path: str, root: Path) -> Path:
@@ -150,6 +178,15 @@ def write_baseline(
 ) -> Path:
     """Write a deterministic baseline file inside the repository."""
     path = resolve_baseline_path(raw_path, root)
+    normalized_entries = [
+        _validate_entry(entry, context=f"entries[{index}]") for index, entry in enumerate(entries)
+    ]
+    seen: set[tuple[str, str, int]] = set()
+    for entry in normalized_entries:
+        key = (entry.file, entry.fingerprint, entry.occurrence)
+        if key in seen:
+            raise BaselineError("entries contain a duplicate file/fingerprint/occurrence")
+        seen.add(key)
     payload = {
         "version": BASELINE_VERSION,
         "entries": [
@@ -161,20 +198,24 @@ def write_baseline(
                 "reason": entry.reason,
             }
             for entry in sorted(
-                entries,
+                normalized_entries,
                 key=lambda item: (item.file, item.fingerprint, item.occurrence),
             )
         ],
     }
+    payload_text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_name(f"{path.name}.tmp")
         temporary.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            payload_text,
             encoding="utf-8",
+            newline="\n",
         )
-        temporary.replace(path)
+        os.replace(temporary, path)
     except OSError as exc:
+        with suppress(OSError):
+            temporary.unlink()
         raise BaselineError(f"cannot write baseline {raw_path}: {exc}") from exc
     return path
 
@@ -197,7 +238,7 @@ def build_baseline_entries(
     for block, result in zip(blocks, results, strict=True):
         if result.status != "fail":
             continue
-        file = _normalize_file(block.file)
+        file = _entry_file(block.file, context=f"{block.file}:{block.line}")
         fingerprint = failure_fingerprint(block, result)
         key = (file, fingerprint)
         occurrences[key] += 1

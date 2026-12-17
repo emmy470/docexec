@@ -13,7 +13,7 @@ RUN python -m pip install --disable-pip-version-check --no-cache-dir build \
 
 FROM python:3.11-slim
 
-ARG DOEXEC_VERSION=0.5.0
+ARG DOEXEC_VERSION=0.5.1
 
 LABEL org.opencontainers.image.title="docexec" \
       org.opencontainers.image.description="Run documented commands as CI tests" \

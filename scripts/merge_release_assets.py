@@ -65,7 +65,7 @@ def validate_platform_manifest(
         raise StandaloneError("manifest platform and arch must be strings")
     spec = target_spec(platform, arch)
     expected_filename = archive_filename(version, spec)
-    if manifest["version"] != version:
+    if not isinstance(manifest["version"], str) or manifest["version"] != version:
         raise StandaloneError(
             f"{spec.target} has version {manifest['version']}, expected {version}"
         )
@@ -81,7 +81,8 @@ def validate_platform_manifest(
         if not isinstance(manifest[field], str) or not manifest[field]:
             raise StandaloneError(f"{spec.target} manifest has an invalid {field}")
     for field in ("size_bytes",):
-        if not isinstance(manifest[field], int) or manifest[field] <= 0:
+        value = manifest[field]
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
             raise StandaloneError(f"{spec.target} manifest has an invalid {field}")
     archive = standalone_dir / expected_filename
     if not archive.is_file():
@@ -130,13 +131,16 @@ def load_platform_manifests(
     )
 
 
-def prepare_output(output_dir: Path) -> None:
+def prepare_output(output_dir: Path, *, expected: set[str]) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
-    for child in output_dir.iterdir():
-        if child.is_file() or child.is_symlink():
-            child.unlink()
-        else:
+    entries = list(output_dir.iterdir())
+    for child in entries:
+        if child.is_dir() and not child.is_symlink():
             raise StandaloneError(f"release output contains an unexpected directory: {child}")
+        if child.name not in expected:
+            raise StandaloneError(f"release output contains an unexpected file: {child}")
+    for child in entries:
+        child.unlink()
 
 
 def python_artifacts(python_dist: Path, *, version: str) -> list[dict[str, object]]:
@@ -168,13 +172,16 @@ def merge_release_assets(
     generated_at: str | None = None,
 ) -> Path:
     manifests = load_platform_manifests(standalone_dir, version=version)
-    prepare_output(output_dir)
+    python_files = python_artifacts(python_dist, version=version) if python_dist else []
+    expected_names = {str(manifest["filename"]) for manifest in manifests}
+    expected_names.update(str(artifact["filename"]) for artifact in python_files)
+    expected_names.update({"manifest.json", "SHA256SUMS"})
+    prepare_output(output_dir, expected=expected_names)
 
     for manifest in manifests:
         filename = str(manifest["filename"])
         shutil.copy2(standalone_dir / filename, output_dir / filename)
 
-    python_files = python_artifacts(python_dist, version=version) if python_dist else []
     if python_dist:
         for artifact in python_files:
             filename = str(artifact["filename"])

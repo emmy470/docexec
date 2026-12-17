@@ -52,6 +52,9 @@ jobs:
       - name: Check passing examples
         run: docexec check examples/cli-tool/README.md examples/python-lib/README.md examples/python-native/README.md examples/rst-guide/guide.rst
 
+      - name: Check repository links
+        run: docexec links README.md README.en.md docs examples templates
+
       - name: Confirm the stale example is caught
         run: |
           set +e

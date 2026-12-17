@@ -136,7 +136,7 @@ def validate_manifest_fields(payload: object) -> dict[str, object]:
     missing = REQUIRED_MANIFEST_FIELDS - payload.keys()
     if missing:
         raise StandaloneError(f"manifest is missing fields: {', '.join(sorted(missing))}")
-    if payload["schema_version"] != SCHEMA_VERSION:
+    if isinstance(payload["schema_version"], bool) or payload["schema_version"] != SCHEMA_VERSION:
         raise StandaloneError(f"unsupported manifest schema: {payload['schema_version']}")
     target = f"{payload['platform']}-{payload['arch']}"
     if target not in EXPECTED_TARGETS:

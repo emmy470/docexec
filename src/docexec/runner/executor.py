@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import locale
 import os
 import signal
 import subprocess
@@ -12,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 OUTPUT_LIMIT = 8192
+_IS_WINDOWS = os.name == "nt"
 
 
 @dataclass(slots=True)
@@ -35,6 +37,24 @@ def truncate_tail(text: str, limit: int = OUTPUT_LIMIT) -> str:
     return f"[... truncated {skipped} bytes ...]\n{tail}"
 
 
+def decode_output(raw: bytes) -> str:
+    """Decode captured output as UTF-8, with a Windows locale/OEM fallback."""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        text = ""
+        if _IS_WINDOWS:
+            for encoding in (locale.getpreferredencoding(False), "oem"):
+                try:
+                    text = raw.decode(encoding)
+                    break
+                except (LookupError, UnicodeDecodeError):
+                    continue
+        if not text:
+            text = raw.decode("utf-8", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def resolve_cwd(root: Path, value: str | None) -> Path:
     """Resolve a block working directory and keep it inside the repository."""
     resolved_root = root.resolve()
@@ -48,7 +68,7 @@ def resolve_cwd(root: Path, value: str | None) -> Path:
     return candidate
 
 
-def _kill_tree(proc: subprocess.Popen[str]) -> None:
+def _kill_tree(proc: subprocess.Popen[bytes]) -> None:
     if os.name == "nt":
         subprocess.run(
             ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
@@ -79,9 +99,6 @@ def execute(
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
         )
     else:
         proc = subprocess.Popen(
@@ -91,9 +108,6 @@ def execute(
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
             start_new_session=True,
         )
 
@@ -107,8 +121,8 @@ def execute(
     duration_ms = int((time.perf_counter() - started) * 1000)
     return Execution(
         exit_code=None if timed_out else proc.returncode,
-        stdout=truncate_tail(stdout),
-        stderr=truncate_tail(stderr),
+        stdout=truncate_tail(decode_output(stdout)),
+        stderr=truncate_tail(decode_output(stderr)),
         duration_ms=duration_ms,
         timed_out=timed_out,
     )

@@ -203,7 +203,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v0.5.0
+      - uses: emmy470/docexec@v0.5.1
         with:
           paths: README.md,docs
           comment: true

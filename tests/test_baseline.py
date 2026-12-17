@@ -13,7 +13,7 @@ from docexec.baseline import (
     write_baseline,
 )
 from docexec.cli import app
-from docexec.models import BlockResult, DocBlock
+from docexec.models import BaselineEntry, BlockResult, DocBlock
 
 runner = CliRunner()
 
@@ -251,3 +251,65 @@ def test_cli_rejects_invalid_or_escaping_baseline(tmp_path: Path, monkeypatch) -
     )
     assert outside.exit_code == 2
     assert "inside the repository root" in outside.output
+
+
+def test_write_baseline_rejects_unloadable_entries(tmp_path: Path) -> None:
+    block = make_block("mytool --old\n")
+    valid = build_baseline_entries([block], [fail_result(block)], reason="known")
+    invalid = BaselineEntry(
+        file="../outside.md",
+        lang=valid[0].lang,
+        fingerprint=valid[0].fingerprint,
+        occurrence=1,
+        reason="bad path",
+    )
+
+    with pytest.raises(BaselineError, match="repository root"):
+        write_baseline("bad.json", [invalid], root=tmp_path)
+
+    assert not (tmp_path / "bad.json").exists()
+
+
+def test_write_baseline_rejects_duplicate_entries(tmp_path: Path) -> None:
+    block = make_block("mytool --old\n")
+    entries = build_baseline_entries([block], [fail_result(block)], reason="known")
+
+    with pytest.raises(BaselineError, match="duplicate"):
+        write_baseline("bad.json", [*entries, *entries], root=tmp_path)
+
+    assert not (tmp_path / "bad.json").exists()
+
+
+def test_baseline_capture_rejects_documents_outside_repository_relative_paths(
+    tmp_path: Path,
+) -> None:
+    block = DocBlock(
+        file="/outside/README.md",
+        line=1,
+        lang="bash",
+        code="mytool --old\n",
+        code_start_line=2,
+    )
+
+    with pytest.raises(BaselineError, match="repository root"):
+        build_baseline_entries([block], [fail_result(block)], reason="known")
+
+
+def test_write_baseline_does_not_collide_with_fixed_tmp_name(tmp_path: Path) -> None:
+    (tmp_path / "docexec-baseline.json.tmp").mkdir()
+    block = make_block("mytool --old\n")
+    entries = build_baseline_entries([block], [fail_result(block)], reason="known")
+
+    written = write_baseline("docexec-baseline.json", entries, root=tmp_path)
+
+    assert written.is_file()
+    assert json.loads(written.read_text(encoding="utf-8"))["entries"] == [
+        {
+            "file": "README.md",
+            "lang": "bash",
+            "fingerprint": entries[0].fingerprint,
+            "occurrence": 1,
+            "reason": "known",
+        }
+    ]
+    assert not list(tmp_path.glob(".*.tmp"))

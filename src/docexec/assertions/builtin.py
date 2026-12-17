@@ -25,8 +25,11 @@ def skipped(block: DocBlock, reason: str) -> BlockResult:
 def evaluate_exists(block: DocBlock, env: Mapping[str, str]) -> BlockResult:
     """Check ``check-exists`` commands without running the block."""
     failures: list[str] = []
+    path = env.get("PATH")
+    if path is None:
+        path = next((value for key, value in env.items() if key.upper() == "PATH"), None)
     for directive in block.get_all("check-exists"):
-        if shutil.which(directive.value, path=env.get("PATH")) is None:
+        if path is None or shutil.which(directive.value, path=path) is None:
             failures.append(f"command '{directive.value}' not found on PATH")
     status: Status = "fail" if failures else "pass"
     return BlockResult(
