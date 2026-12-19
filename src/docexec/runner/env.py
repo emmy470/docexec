@@ -7,6 +7,13 @@ from collections.abc import Iterable, Mapping
 
 _ALWAYS = {"PATH", "HOME", "LANG", "LC_ALL", "CI"}
 _PREFIXES = ("GITHUB_", "RUNNER_")
+_EXCLUDED = {
+    "GITHUB_TOKEN",
+    "GITHUB_ENV",
+    "GITHUB_OUTPUT",
+    "GITHUB_PATH",
+    "GITHUB_STEP_SUMMARY",
+}
 _WINDOWS = {"SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "USERPROFILE"}
 _PROXY = {"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"}
 
@@ -37,6 +44,8 @@ def build_env(
     env: dict[str, str] = {}
     for key, value in source.items():
         upper = key.upper()
+        if upper in _EXCLUDED:
+            continue
         if upper in _ALWAYS or upper in _WINDOWS or upper.startswith(_PREFIXES):
             env[key] = value
 

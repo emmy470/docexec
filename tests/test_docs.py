@@ -46,10 +46,26 @@ def test_security_document_states_actual_boundary() -> None:
     assert "filesystem jail" in text
     assert "network isolation" in text
     assert "GITHUB_TOKEN" in text
+    for name in (
+        "GITHUB_ENV",
+        "GITHUB_OUTPUT",
+        "GITHUB_PATH",
+        "GITHUB_STEP_SUMMARY",
+    ):
+        assert name in text
+    assert "require-env" in text
     assert "does not grant network access" in text
     assert "does not copy" in text
     assert "Proxy values can be passed" in text
     assert "pull_request_target" in text
+
+
+def test_security_policy_entry_documents_private_reporting() -> None:
+    text = read(".github/SECURITY.md")
+
+    assert "security/advisories/new" in text
+    assert "../docs/security.md" in text
+    assert "1.x" in text
 
 
 def test_publishable_content_exists_and_has_expected_length() -> None:
@@ -85,6 +101,8 @@ def test_relative_markdown_links_resolve() -> None:
         ROOT / "docs" / "links.md",
         ROOT / "docs" / "extensions.md",
         ROOT / "docs" / "performance.md",
+        ROOT / "docs" / "compatibility.md",
+        ROOT / ".github" / "SECURITY.md",
     ]
     link_pattern = re.compile(r"\]\((?!https?://)([^)#]+\.md)(?:#[^)]*)?\)")
 

@@ -11,7 +11,6 @@ from collections import Counter
 from collections.abc import Sequence
 from contextlib import suppress
 from pathlib import Path, PureWindowsPath
-from typing import Any
 
 from docexec.models import BaselineEntry, BaselineMatch, BlockResult, DocBlock
 
@@ -44,12 +43,6 @@ def _entry_file(value: object, *, context: str) -> str:
     ):
         raise BaselineError(f"{context}.file must stay inside the repository root")
     return normalized
-
-
-def _unknown_keys(value: dict[str, Any], allowed: set[str], *, context: str) -> None:
-    unknown = sorted(set(value) - allowed)
-    if unknown:
-        raise BaselineError(f"unknown {context} key(s): {', '.join(unknown)}")
 
 
 def _validate_entry(entry: BaselineEntry, *, context: str) -> BaselineEntry:
@@ -119,7 +112,6 @@ def load_baseline(raw_path: str, root: Path) -> tuple[Path, list[BaselineEntry]]
         raise BaselineError(f"cannot read baseline {raw_path}: {exc}") from exc
     if not isinstance(payload, dict):
         raise BaselineError("baseline must be a JSON object")
-    _unknown_keys(payload, {"version", "entries"}, context="baseline")
 
     version = payload.get("version")
     if isinstance(version, bool) or not isinstance(version, int) or version != BASELINE_VERSION:
@@ -135,11 +127,6 @@ def load_baseline(raw_path: str, root: Path) -> tuple[Path, list[BaselineEntry]]
         context = f"baseline entries[{index}]"
         if not isinstance(raw_entry, dict):
             raise BaselineError(f"{context} must be an object")
-        _unknown_keys(
-            raw_entry,
-            {"file", "lang", "fingerprint", "occurrence", "reason"},
-            context=context,
-        )
         file = _entry_file(raw_entry.get("file"), context=context)
         lang = raw_entry.get("lang")
         if not isinstance(lang, str):

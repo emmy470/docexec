@@ -4,9 +4,10 @@
 targets below are rolling goals, not calendar guarantees. A release is marked
 complete only after the checks in [Quality gates](#quality-gates) pass.
 
-Current release: **v0.5.1** (2026-12-17). A compatibility-preserving
-maintenance release that hardens cross-platform output decoding, baseline
-writes, link checking, release output safety, and GitHub Action isolation.
+Current release: **v1.0.0** (2026-12-18). The stable 1.0 contract freezes the
+configuration, report, CLI, and integration interfaces with an explicit
+compatibility policy, adds keyless provenance attestations and end-to-end
+release verification, and hardens the default command environment.
 
 ## Product principles
 
@@ -22,16 +23,16 @@ writes, link checking, release output safety, and GitHub Action isolation.
 
 | Interface | Current | Target |
 | --- | --- | --- |
-| Python package / `pipx` CLI | v0.5 | Primary distribution through v1.0 |
-| GitHub Action | v0.5 | Maintain the Python-backed v2 contract |
-| Windows x86_64 standalone | Published in v0.3 | Maintain for supported releases |
-| Linux x86_64 standalone | Published in v0.3 | Maintain for supported releases |
-| macOS arm64 standalone | Published in v0.3 | Maintain for supported releases |
-| macOS x86_64 standalone | Published in v0.3 | Maintain for supported releases |
-| GitLab CI template | Published in v0.4 | Maintain with the same report contract |
-| pre-commit hook | Published in v0.4 | Maintain changed-file behavior |
-| OCI image | Published in v0.4 for `linux/amd64` and `linux/arm64` | Maintain release tags and evidence |
-| Editor/LSP integration | Not planned as a prerequisite | Evaluate after v0.5 |
+| Python package / `pipx` CLI | v1.0 | Primary distribution through 1.x |
+| GitHub Action | v1.0 | Maintain the Python-backed v2 contract |
+| Windows x86_64 standalone | v1.0 (published since v0.3) | Maintain for supported releases |
+| Linux x86_64 standalone | v1.0 (published since v0.3) | Maintain for supported releases |
+| macOS arm64 standalone | v1.0 (published since v0.3) | Maintain for supported releases |
+| macOS x86_64 standalone | v1.0 (published since v0.3) | Maintain for supported releases |
+| GitLab CI template | v1.0 (published since v0.4) | Maintain with the same report contract |
+| pre-commit hook | v1.0 (published since v0.4) | Maintain changed-file behavior |
+| OCI image | v1.0 (published since v0.4) for `linux/amd64` and `linux/arm64` | Maintain release tags and evidence |
+| Editor/LSP integration | Not planned as a prerequisite | Evaluate after 1.0 |
 
 The PyPI wheel is pure Python and can be installed on any supported Python
 platform. That does not mean every OS execution path has been tested; see the
@@ -108,13 +109,38 @@ PowerShell, or `cmd.exe`; the shell is not bundled.
   core until a versioned, opt-in security model is defined.
 - Added v0.4-to-v0.5 migration notes and a deterministic performance baseline.
 
-### v1.0 — stable contract
+### v1.0 — stable contract (released 2026-12-18)
 
-- Freeze the 1.0 configuration and report schemas with a compatibility policy.
-- Publish signed or checksum-verified artifacts where credentials allow.
-- Complete the platform, security, and migration documentation.
-- Require evidence for every platform and distribution channel before calling
-  a release “multi-platform.”
+- Froze the 1.x public contract in a compatibility policy: CLI commands and
+  exit codes, configuration versions 1 and 2, report schema version 2,
+  baseline version 1, links schema version 1, directives, environment
+  semantics, and CI entry points. Same-version additive optional JSON fields
+  are allowed; consumers ignore unknown fields.
+- Added Draft 2020-12 validation and golden fixtures for the report, baseline,
+  and links schemas, and verified schema files inside wheel and sdist assets.
+- Added GitHub keyless build provenance attestations for all eight Release
+  assets, verified in the release workflow before publication, plus
+  `scripts/verify_release.py` for Release assets, `SHA256SUMS`, manifest,
+  PyPI PEP 740 provenance and fresh install, and GHCR digests with provenance
+  and SBOM attestations.
+- Hardened the default command environment by excluding `GITHUB_TOKEN`,
+  `GITHUB_ENV`, `GITHUB_OUTPUT`, `GITHUB_PATH`, and `GITHUB_STEP_SUMMARY`;
+  trusted examples opt in through `require-env`. Added `.github/SECURITY.md`.
+- Kept standalone artifacts unsigned because Authenticode, Developer ID, and
+  notarization credentials are not configured; documented the keyless
+  attestation path alongside `SHA256SUMS` and `manifest.json`.
+- Added local GitLab template shell-contract tests as the documented substitute
+  for a hosted GitLab pipeline; no real GitLab pipeline is claimed.
+
+### v1.1+ — maintenance and additive evolution
+
+- No breaking changes are scheduled before the next major release. Patch and
+  minor releases follow the [compatibility policy](compatibility.md) and the
+  quality gates below.
+- Candidate maintenance work includes dependency and runner-image updates,
+  stronger cross-platform evidence, additive optional report fields when they
+  have a concrete consumer, and a real GitLab pipeline once a hosted runner is
+  available.
 
 ## Quality gates
 
@@ -128,6 +154,8 @@ A release is blocked when any of these are true:
 5. A tagged release does not publish both container architectures or either
    release image tag fails its smoke check.
 6. A P0 issue is open without a documented workaround.
+7. A Release asset is missing its attestation, or
+   `scripts/verify_release.py` fails for a published release.
 
 ## Reporting and drift checks
 

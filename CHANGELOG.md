@@ -4,6 +4,53 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-18
+
+### Added
+
+- A 1.x compatibility policy covering CLI commands and exit codes,
+  configuration versions 1 and 2, JSON report/baseline/links schemas,
+  directives, environment semantics, and CI integrations, including a 90-day
+  and one-minor-release deprecation window.
+- Additive optional JSON fields within a schema version are now explicit
+  policy; packaged schemas accept unknown optional fields and baseline loading
+  ignores unknown optional keys.
+- Draft 2020-12 schema validation and golden fixtures for report v2,
+  baseline v1, and links v1, including additive-field and invalid-payload
+  cases.
+- GitHub keyless build provenance attestations for all eight Release assets,
+  verified by the release workflow before publication.
+- `scripts/verify_release.py`, an end-to-end release verifier covering GitHub
+  asset downloads, `SHA256SUMS`, `manifest.json`, embedded schemas, GitHub
+  attestations, PyPI PEP 740 provenance and a fresh public-index install, and
+  GHCR multi-architecture digests with SLSA provenance and SPDX SBOM
+  attestations.
+- Local GitLab CI template shell-contract tests covering exit codes, report and
+  error artifacts, `--config`, and `--fail-on`; a hosted GitLab pipeline is
+  explicitly documented as not executed.
+- `.github/SECURITY.md` with private vulnerability reporting guidance.
+
+### Changed
+
+- The default command environment excludes `GITHUB_TOKEN`, `GITHUB_ENV`,
+  `GITHUB_OUTPUT`, `GITHUB_PATH`, and `GITHUB_STEP_SUMMARY`; trusted examples
+  opt in through `require-env`. Other `GITHUB_*` and `RUNNER_*` runtime
+  variables remain allowlisted, and the GitHub Action still withholds the five
+  excluded variables from its check subprocess.
+- Standard standalone artifacts remain unsigned; documentation and release
+  verification now use the GitHub keyless attestation path alongside
+  `SHA256SUMS` and `manifest.json`.
+- Current CI examples, templates, OCI tags, and release references pin
+  `v1.0.0`; package metadata moves to Production/Stable.
+
+### Security
+
+- Reduced default exposure of GitHub workflow state and credentials to
+  documented commands, with explicit `require-env` opt-in for trusted blocks.
+- Added schema/content checks so wheel and sdist assets must embed the
+  packaged JSON schemas, and repeated release channel integrity checks in
+  `scripts/verify_release.py`.
+
 ## [0.5.1] - 2026-12-17
 
 ### Fixed

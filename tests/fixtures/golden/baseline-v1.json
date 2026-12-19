@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "file": "README.md",
+      "lang": "bash",
+      "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "occurrence": 1,
+      "reason": "known"
+    }
+  ]
+}

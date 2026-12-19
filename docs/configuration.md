@@ -81,4 +81,6 @@ does not install packages.
 Configuration errors are CLI errors and exit with code `2`. They do not execute
 any blocks. Unknown keys, an unsupported `version`, `baseline` in version 1,
 malformed arrays, an empty `paths` array, an invalid timeout, and path
-traversal are rejected rather than ignored.
+traversal are rejected rather than ignored. Configuration tables remain closed
+to catch typos; adding a configuration key requires a new `version` value. See
+[Compatibility policy](compatibility.md) for the 1.x guarantees.

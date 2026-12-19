@@ -10,7 +10,7 @@ Pin the template and image to the same release:
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/emmy470/docexec/v0.5.1/templates/gitlab/docexec.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/emmy470/docexec/v1.0.0/templates/gitlab/docexec.gitlab-ci.yml
 ```
 
 If remote includes are disabled in your GitLab instance, copy the template
@@ -51,3 +51,16 @@ the report still shows failures.
 The template requires a Docker executor or another runner that can pull an OCI
 image. It waits for the command runner; it is not a security sandbox. See
 [Security boundary](security.md).
+
+## Verification status
+
+This repository verifies the template with contract tests: YAML structure,
+pinned image tag, rules, artifact declarations, and a local shell simulation
+of the job script covering success, failure, `--config`, `--fail-on`, report
+output, and error-log capture. The simulation also runs the real `docexec`
+CLI against a synthetic document where a POSIX shell is available.
+
+These checks are a local substitute for a hosted pipeline. A real GitLab
+pipeline has not been executed by this repository's CI; run one
+merge-request pipeline after including the template to confirm runner access,
+image pull, and artifact upload in your GitLab instance.
