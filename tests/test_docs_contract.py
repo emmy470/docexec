@@ -3,6 +3,7 @@ from pathlib import Path
 
 from typer.main import get_command
 
+from docexec import __version__
 from docexec.cli import app
 from docexec.parser import parse_markdown
 
@@ -60,6 +61,7 @@ def test_roadmap_names_target_platforms_and_channels() -> None:
         "v0.2",
         "v0.4",
         "v0.5",
+        "v1.0",
         "GitHub Action",
         "GitLab CI",
         "pre-commit",
@@ -113,6 +115,8 @@ def test_standalone_documentation_states_integrity_limits() -> None:
         "python3",
         "Gatekeeper",
         "SmartScreen",
+        "gh attestation verify",
+        "scripts/verify_release.py",
     ):
         assert phrase in text
 
@@ -128,9 +132,14 @@ def test_configuration_and_report_contracts_are_documented() -> None:
     assert "code_start_line" in report
     assert "Compatibility policy" in report
     assert "python` blocks now run" in migration
+    assert "From 0.5.x to 1.0.0" in migration
     assert "From 0.5.0 to 0.5.1" in migration
     assert "From 0.3.x to 0.4.0" in migration
     assert "From 0.4.x to 0.5.0" in migration
+    compatibility = (ROOT / "docs" / "compatibility.md").read_text(encoding="utf-8")
+    assert "Additive JSON fields" in compatibility
+    assert "Deprecation window" in compatibility
+    assert "90 days" in compatibility
 
 
 def test_action_and_container_guides_state_permissions_and_boundaries() -> None:
@@ -144,4 +153,4 @@ def test_action_and_container_guides_state_permissions_and_boundaries() -> None:
     assert "linux/amd64" in container
     assert "linux/arm64" in container
     assert "not a hardened security" in container
-    assert "Current release: **v0.5.1**" in roadmap
+    assert f"Current release: **v{__version__}**" in roadmap

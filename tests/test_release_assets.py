@@ -35,6 +35,7 @@ def test_changelog_has_v010_and_author_credit() -> None:
     assert "## [0.4.0] - 2026-12-16" in text
     assert "## [0.5.0] - 2026-12-16" in text
     assert "## [0.5.1] - 2026-12-17" in text
+    assert "## [1.0.0] - 2026-12-18" in text
     assert "https://github.com/emmy470" in text
     assert "https://gitee.com/KingSleyF" in text
 
@@ -51,6 +52,10 @@ def test_release_workflows_use_verified_publishing() -> None:
     assert "manifest.json" in release
     assert "SHA256SUMS" in release
     assert "scripts/merge_release_assets.py" in release
+    assert "actions/attest-build-provenance@v2" in release
+    assert "attestations: write" in release
+    assert "id-token: write" in release
+    assert "gh attestation verify" in release
     for target in ("windows-x86_64", "linux-x86_64", "macos-arm64", "macos-x86_64"):
         assert target in release
 

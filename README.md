@@ -181,7 +181,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v0.5.1
+      - uses: emmy470/docexec@v1.0.0
         with:
           paths: README.md,docs
           comment: true
@@ -199,7 +199,7 @@ Action 以 Python 实现，不依赖 Bash 或 `gh`，自测覆盖 Linux、Window
 | pre-commit | 提交前检查变更的 Markdown/MDX/RST 文件 | [pre-commit](docs/pre-commit.md) |
 | OCI 镜像 | 可复现的 Linux `amd64`/`arm64` 执行环境 | [OCI 镜像](docs/container.md) |
 
-默认不会把整个宿主环境复制给子进程，只透传白名单变量和显式 `require-env` 的变量；需要联网的块可声明 `allow-network`，它只会关闭默认的 `NO_PROXY=*` 处理，不会复制父进程的代理变量，也不会开放网络。这不是网络或文件系统沙箱：普通块仍可直接联网，也能按当前进程权限读写文件。依赖外网时建议使用一次性 runner，并配合 `skip-reason` 或 mock。
+默认不会把整个宿主环境复制给子进程，只透传白名单变量和显式 `require-env` 的变量；`GITHUB_TOKEN`、`GITHUB_ENV`、`GITHUB_OUTPUT`、`GITHUB_PATH`、`GITHUB_STEP_SUMMARY` 默认不传入，确需时需用 `require-env` 显式声明。需要联网的块可声明 `allow-network`，它只会关闭默认的 `NO_PROXY=*` 处理，不会复制父进程的代理变量，也不会开放网络。这不是网络或文件系统沙箱：普通块仍可直接联网，也能按当前进程权限读写文件。依赖外网时建议使用一次性 runner，并配合 `skip-reason` 或 mock。
 
 ## 谁在用
 
@@ -235,7 +235,7 @@ Action 以 Python 实现，不依赖 Bash 或 `gh`，自测覆盖 Linux、Window
 - v0.3：Windows/Linux/macOS 四平台独立程序、校验清单与原生 runner smoke
 - v0.4：GitLab CI、pre-commit、多架构 OCI 镜像与跨平台 Action 加固
 - v0.5：显式基线、可见 ignore 策略、JSON schema v2、独立链接检查与扩展边界
-- v1.0：稳定配置/报告 schema、签名产物与完整兼容性承诺
+- v1.0：稳定配置/报告 schema、1.x 兼容性承诺、keyless 来源证明与跨渠道发布验收
 
 ## 许可、贡献与中文文档
 

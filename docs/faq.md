@@ -30,6 +30,12 @@ present, the variable is passed through explicitly. This is not a secret
 vault: the child process can read the value, and command output may expose it
 unless you keep it out of the command and assertions.
 
+By default, `GITHUB_TOKEN`, `GITHUB_ENV`, `GITHUB_OUTPUT`, `GITHUB_PATH`, and
+`GITHUB_STEP_SUMMARY` are excluded from the child environment.
+`require-env` can explicitly re-enable one for a trusted direct-CLI example.
+The GitHub Action still withholds those five variables from its check
+subprocess regardless of directives.
+
 ## Is network access blocked?
 
 No. `allow-network` is a declaration, not a switch: it suppresses the default
@@ -78,7 +84,8 @@ Launching the standalone program and running shell blocks does not require a
 Python installation. `python` blocks still need `python3` or `python` on
 `PATH`. The artifacts are unsigned, so Windows SmartScreen or macOS Gatekeeper
 may warn about or block them. Verify the release archive against `SHA256SUMS`
-and see [Standalone programs](standalone.md); a checksum is integrity evidence,
-not a signature.
+and `manifest.json`, and verify its GitHub keyless build provenance attestation
+with `gh attestation verify`; see [Standalone programs](standalone.md). A
+checksum is integrity evidence, not an operating-system signature.
 
 For the complete execution boundary, see [Security](security.md).

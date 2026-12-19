@@ -105,3 +105,9 @@ The packaged machine-readable schemas live inside the Python package:
   non-passing rather than as success.
 - Version 1 required fields remain present in version 2. Migration details are
   recorded in [Migration notes](migrations.md).
+
+The packaged schemas do not set `additionalProperties: false`, so they enforce
+required fields, types, patterns, and enums while accepting additive optional
+fields. The baseline loader likewise ignores unknown optional keys. The full
+1.x contract and deprecation window are described in
+[Compatibility policy](compatibility.md).

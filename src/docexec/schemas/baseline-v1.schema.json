@@ -3,7 +3,6 @@
   "$id": "https://raw.githubusercontent.com/emmy470/docexec/main/src/docexec/schemas/baseline-v1.schema.json",
   "title": "docexec baseline v1",
   "type": "object",
-  "additionalProperties": false,
   "required": ["version", "entries"],
   "properties": {
     "version": {
@@ -13,7 +12,6 @@
       "type": "array",
       "items": {
         "type": "object",
-        "additionalProperties": false,
         "required": ["file", "lang", "fingerprint", "occurrence", "reason"],
         "properties": {
           "file": { "type": "string", "minLength": 1 },

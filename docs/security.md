@@ -14,8 +14,11 @@ would trust in a local shell or CI job.
   output.
 - It starts the process with a reduced environment. The baseline allowlist is
   `PATH`, `HOME`, `LANG`, `LC_ALL`, `CI`, `GITHUB_*`, `RUNNER_*`, and the
-  Windows runtime variables needed to start a process. `require-env` adds
-  explicitly named variables.
+  Windows runtime variables needed to start a process. Five GitHub variables
+  are always excluded by default: `GITHUB_TOKEN`, `GITHUB_ENV`,
+  `GITHUB_OUTPUT`, `GITHUB_PATH`, and `GITHUB_STEP_SUMMARY`. `require-env`
+  adds explicitly named variables back from the parent environment, including
+  those five when a trusted example really needs one.
 - By default it omits `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and
   `NO_PROXY`, then sets `NO_PROXY=*`. This only affects the child environment.
   It is not a firewall.
@@ -23,11 +26,12 @@ would trust in a local shell or CI job.
   captured stdout and stderr to the last 8 KiB. Truncation reduces report
   noise; it is not redaction.
 
-The allowlist is not a credential boundary by itself. `GITHUB_*` and
-`RUNNER_*` are runtime prefixes; if the parent process has a value such as
-`GITHUB_TOKEN`, it can be inherited. Use `require-env` deliberately, keep
-secrets out of commands and assertions, and rely on the CI platform's log
-masking only as an additional safeguard, not as a guarantee.
+The allowlist is not a credential boundary by itself. Other `GITHUB_*` and
+`RUNNER_*` runtime variables are still inherited, and `require-env` can pass
+any explicitly named variable. Use it deliberately, keep secrets out of
+commands and assertions, and rely on the CI platform's log masking only as an
+additional safeguard, not as a guarantee. The GitHub Action additionally
+removes the five excluded variables before starting its check subprocess.
 
 ## What docexec does not do
 
@@ -140,7 +144,7 @@ sensitive internal services.
 
 ## Standalone artifacts
 
-The v0.5 Windows, Linux, and macOS archives bundle a Python runtime and
+The Windows, Linux, and macOS standalone archives bundle a Python runtime and
 docexec's dependencies, but they do not change the command-execution boundary.
 A documented command still runs as a child process with the current user's
 permissions.
@@ -151,9 +155,12 @@ Gatekeeper may warn about or block an archive. A release download is not
 automatically trusted by the operating system.
 
 Use the release `SHA256SUMS` and `manifest.json` to verify the archive and its
-build metadata before extraction. A checksum obtained from the same untrusted
-channel is still not a signature; use PyPI or build from source when a trusted
-upgrade path is required.
+build metadata before extraction. Release assets also carry GitHub keyless
+build provenance attestations; verify a downloaded file with
+`gh attestation verify <file> --repo emmy470/docexec`. A checksum obtained from
+the same untrusted channel is still not a signature; use PyPI (which publishes
+PEP 740 provenance through trusted publishing) or build from source when a
+trusted upgrade path is required.
 
 ## Reporting a security issue
 
@@ -161,4 +168,5 @@ Do not include secrets or exploit details in a public issue. Use GitHub's
 private vulnerability reporting for
 [`emmy470/docexec`](https://github.com/emmy470/docexec/security/advisories/new)
 if it is available; otherwise contact the maintainer through the repository
-profile before opening a public report.
+profile before opening a public report. The repository policy is recorded in
+[`.github/SECURITY.md`](../.github/SECURITY.md).

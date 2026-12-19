@@ -1,5 +1,61 @@
 # Migration notes
 
+## From 0.5.x to 1.0.0
+
+Version 1.0.0 freezes the public contract without removing v0.5 commands or
+report fields. Most repositories only need to update pinned tags. Review the
+following changes.
+
+### Configuration and reports remain compatible
+
+- `docexec.toml` versions 1 and 2 keep working with the same fields and
+  defaults. Configuration tables remain closed and reject unknown keys.
+- JSON reports remain `schema_version: 2`, baselines remain `version: 1`, and
+  link reports remain `schema_version: 1`.
+- Additive optional fields within a schema version are now explicit policy.
+  The packaged JSON Schemas accept unknown optional fields, and baseline
+  loading ignores unknown optional keys. Consumers must ignore fields they do
+  not recognize; required fields, meanings, and enum values remain frozen.
+  See [Compatibility policy](compatibility.md).
+
+### GitHub runner variables are no longer inherited by default
+
+The command runner now omits `GITHUB_TOKEN`, `GITHUB_ENV`, `GITHUB_OUTPUT`,
+`GITHUB_PATH`, and `GITHUB_STEP_SUMMARY` from the environment passed to fenced
+commands, including when docexec runs outside the GitHub Action. Other
+`GITHUB_*` and `RUNNER_*` runtime variables remain in the allowlist.
+
+If a trusted example needs one of the excluded variables, add an explicit
+`require-env` directive (for example
+`# docexec: require-env GITHUB_TOKEN`) and keep the value out of command text
+and assertions. Prefer a synthetic fixture when a real credential is not
+required.
+
+### Standalone artifacts remain unsigned and gain keyless provenance
+
+No Windows Authenticode, Apple Developer ID, or notarization credentials are
+configured, so standalone programs remain unsigned and SmartScreen or
+Gatekeeper warnings still apply. Each of the eight GitHub Release assets now
+has a GitHub keyless build provenance attestation, in addition to `SHA256SUMS`
+and `manifest.json`. PyPI publishes PEP 740 provenance through trusted
+publishing, and the OCI image keeps SLSA provenance and SPDX SBOM attestations.
+
+Verify a downloaded asset with `gh attestation verify <file> --repo
+emmy470/docexec`, or run `python scripts/verify_release.py --version 1.0.0`.
+
+### GitLab CI template
+
+The template pins `v1.0.0`. Its YAML and shell behavior are covered by local
+contract tests, including exit-code and artifact simulation. A real GitLab
+pipeline is not executed by this repository's CI; run one merge-request
+pipeline when first connecting a GitLab project. See [GitLab CI](gitlab-ci.md).
+
+### Pins updated to v1.0.0
+
+GitHub Action, GitLab CI, pre-commit, container, and standalone examples in
+this repository now pin `v1.0.0`. Existing `v0.5.x` tags, baselines, and
+configuration files remain valid.
+
 ## From 0.5.0 to 0.5.1
 
 No configuration, annotation, report-schema, or baseline-format changes are

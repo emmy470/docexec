@@ -3,7 +3,6 @@
   "$id": "https://raw.githubusercontent.com/emmy470/docexec/main/src/docexec/schemas/report-v2.schema.json",
   "title": "docexec check JSON report v2",
   "type": "object",
-  "additionalProperties": false,
   "required": ["schema_version", "summary", "baseline", "ignored_paths", "blocks"],
   "properties": {
     "schema_version": {
@@ -11,7 +10,6 @@
     },
     "summary": {
       "type": "object",
-      "additionalProperties": false,
       "required": [
         "pass",
         "fail",
@@ -35,7 +33,6 @@
     },
     "baseline": {
       "type": "object",
-      "additionalProperties": false,
       "required": ["path", "loaded", "entries", "matched", "stale"],
       "properties": {
         "path": { "type": ["string", "null"] },
@@ -56,7 +53,6 @@
       "type": "array",
       "items": {
         "type": "object",
-        "additionalProperties": false,
         "required": [
           "file",
           "line",
@@ -83,7 +79,6 @@
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": false,
               "required": ["name", "value", "line"],
               "properties": {
                 "name": { "type": "string" },
@@ -109,7 +104,6 @@
               { "type": "null" },
               {
                 "type": "object",
-                "additionalProperties": false,
                 "required": ["fingerprint", "reason"],
                 "properties": {
                   "fingerprint": {
@@ -128,7 +122,6 @@
   "$defs": {
     "ignored_path": {
       "type": "object",
-      "additionalProperties": false,
       "required": ["path", "kind", "pattern"],
       "properties": {
         "path": { "type": "string", "minLength": 1 },
@@ -138,7 +131,6 @@
     },
     "baseline_entry": {
       "type": "object",
-      "additionalProperties": false,
       "required": ["file", "lang", "fingerprint", "occurrence", "reason"],
       "properties": {
         "file": { "type": "string", "minLength": 1 },

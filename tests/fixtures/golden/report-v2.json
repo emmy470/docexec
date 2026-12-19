@@ -1,0 +1,58 @@
+{
+  "schema_version": 2,
+  "summary": {
+    "pass": 0,
+    "fail": 0,
+    "skip": 0,
+    "error": 0,
+    "duration_ms": 2,
+    "baselined": 1,
+    "ignored_paths": 1,
+    "stale_baseline": 1
+  },
+  "baseline": {
+    "path": "docexec-baseline.json",
+    "loaded": true,
+    "entries": 2,
+    "matched": 1,
+    "stale": [
+      {
+        "file": "README.md",
+        "lang": "bash",
+        "fingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "occurrence": 1,
+        "reason": "stale"
+      }
+    ]
+  },
+  "ignored_paths": [
+    {
+      "path": "draft.md",
+      "kind": "file",
+      "pattern": "draft.md"
+    }
+  ],
+  "blocks": [
+    {
+      "file": "README.md",
+      "line": 3,
+      "code_start_line": 4,
+      "lang": "bash",
+      "code": "echo ok\n",
+      "directives": [],
+      "status": "baselined",
+      "exit_code": 1,
+      "duration_ms": 2,
+      "stdout": "",
+      "stderr": "",
+      "failures": [
+        "expected exit code 0, got 1"
+      ],
+      "message": "",
+      "baseline": {
+        "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reason": "known"
+      }
+    }
+  ]
+}

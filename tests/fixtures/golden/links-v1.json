@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "summary": {
+    "ok": 0,
+    "fail": 0,
+    "skip": 1,
+    "ignored_paths": 1,
+    "duration_ms": 1
+  },
+  "ignored_paths": [
+    {
+      "path": "draft.md",
+      "kind": "file",
+      "pattern": "draft.md"
+    }
+  ],
+  "links": [
+    {
+      "file": "README.md",
+      "line": 3,
+      "target": "https://example.com",
+      "kind": "remote",
+      "status": "skip",
+      "status_code": null,
+      "message": "online checks disabled; pass --online"
+    }
+  ]
+}

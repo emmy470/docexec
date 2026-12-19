@@ -203,7 +203,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v0.5.1
+      - uses: emmy470/docexec@v1.0.0
         with:
           paths: README.md,docs
           comment: true
@@ -227,11 +227,14 @@ The same check is available through other CI entry points:
 | OCI image | Reproducible Linux `amd64`/`arm64` execution environment | [OCI image](docs/container.md) |
 
 The host environment is not copied wholesale. Only allowlisted variables and
-variables explicitly named by `require-env` reach the child process. A block
-that needs a network can declare `allow-network`; this only suppresses the
-default `NO_PROXY=*` behavior and does not copy parent proxy variables. The
-runner is not a network or filesystem sandbox: ordinary blocks can still use the
-network and read or write files with the current user's permissions.
+variables explicitly named by `require-env` reach the child process.
+`GITHUB_TOKEN`, `GITHUB_ENV`, `GITHUB_OUTPUT`, `GITHUB_PATH`, and
+`GITHUB_STEP_SUMMARY` are excluded by default and require an explicit
+`require-env` declaration when a trusted example needs one. A block that needs
+a network can declare `allow-network`; this only suppresses the default
+`NO_PROXY=*` behavior and does not copy parent proxy variables. The runner is
+not a network or filesystem sandbox: ordinary blocks can still use the network
+and read or write files with the current user's permissions.
 
 ## Who uses it
 
@@ -290,7 +293,7 @@ The full roadmap, platform matrix, and release gates are in
 - v0.3: Four native standalone targets, checksum manifests, and native-runner smoke
 - v0.4: GitLab CI, pre-commit, multi-architecture OCI image, and cross-platform Action hardening
 - v0.5: Explicit baselines, visible ignore policies, JSON schema v2, separate link checking, and extension boundaries
-- v1.0: Stable configuration/report schemas, signed artifacts, and compatibility guarantees
+- v1.0: Stable configuration/report schemas, 1.x compatibility guarantees, keyless provenance, and end-to-end release verification
 
 ## License, contribution, and docs
 
