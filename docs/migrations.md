@@ -1,5 +1,22 @@
 # Migration notes
 
+## From 1.0.0 to 1.0.1
+
+No configuration, annotation, report-schema, baseline-format, CLI-option, or
+exit-code changes are required. Version 1.0.1 is a maintenance patch:
+
+- Glob patterns that match no files now produce a path error (exit code `2`)
+  instead of silently passing with zero blocks. Update CI path lists or globs
+  that relied on an empty match.
+- Markdown reports and Action diagnostic reports size output fences to the
+  captured text, so output containing backticks cannot break the report
+  layout.
+- The wheel and source distribution now include the PEP 561 `py.typed` marker.
+- Dependabot tracks Python and GitHub Actions dependency updates weekly.
+
+Current repository pins move to `v1.0.1`; 1.0.0 configuration, baselines, and
+report data remain valid.
+
 ## From 0.5.x to 1.0.0
 
 Version 1.0.0 freezes the public contract without removing v0.5 commands or

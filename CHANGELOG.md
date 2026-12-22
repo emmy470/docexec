@@ -4,6 +4,24 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-22
+
+### Fixed
+
+- Reject glob patterns that match no files as a path error (exit code `2`)
+  instead of silently passing with zero discovered blocks.
+- Size Markdown report and GitHub Action diagnostic fences to the captured
+  output so embedded backticks cannot close a code block early.
+- Ship the PEP 561 `py.typed` marker in the wheel and source distribution so
+  type checkers recognize the package's existing inline annotations.
+
+### Changed
+
+- Add weekly Dependabot updates for Python and GitHub Actions dependencies.
+- Refresh current release references and maintenance documentation to
+  `v1.0.1`; frozen 1.x contracts and existing 1.0.0 configuration, baselines,
+  and reports remain compatible.
+
 ## [1.0.0] - 2026-12-18
 
 ### Added

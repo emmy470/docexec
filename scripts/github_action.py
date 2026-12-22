@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -76,14 +77,20 @@ def run_check(command: list[str]) -> subprocess.CompletedProcess[str]:
     )
 
 
+def _fence(text: str) -> str:
+    longest = max((len(match) for match in re.findall(r"`+", text)), default=0)
+    return "`" * max(3, longest + 1)
+
+
 def _diagnostic_report(code: int, stderr: str) -> str:
     detail = stderr.strip() or "docexec did not write a report to stdout."
+    fence = _fence(detail)
     return (
         "# docexec report\n\n"
         f"docexec could not produce a Markdown report (exit code `{code}`).\n\n"
-        "```text\n"
+        f"{fence}text\n"
         f"{detail}\n"
-        "```\n"
+        f"{fence}\n"
     )
 
 

@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: docexec
-        uses: emmy470/docexec@v1.0.0
+        uses: emmy470/docexec@v1.0.1
         with:
           paths: README.md,docs
           comment: true

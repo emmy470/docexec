@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 
+import yaml
 from typer.main import get_command
 
 from docexec import __version__
@@ -128,10 +129,14 @@ def test_configuration_and_report_contracts_are_documented() -> None:
 
     for key in ("version", "paths", "ignore", "baseline", "timeout", "python"):
         assert f"`{key}`" in config
+    assert "glob in `paths` that matches no files" in config
+    exit_codes = (ROOT / "docs" / "exit-codes.md").read_text(encoding="utf-8")
+    assert "glob matching no files" in exit_codes
     assert "schema_version" in report
     assert "code_start_line" in report
     assert "Compatibility policy" in report
     assert "python` blocks now run" in migration
+    assert "From 1.0.0 to 1.0.1" in migration
     assert "From 0.5.x to 1.0.0" in migration
     assert "From 0.5.0 to 0.5.1" in migration
     assert "From 0.3.x to 0.4.0" in migration
@@ -154,3 +159,19 @@ def test_action_and_container_guides_state_permissions_and_boundaries() -> None:
     assert "linux/arm64" in container
     assert "not a hardened security" in container
     assert f"Current release: **v{__version__}**" in roadmap
+
+
+def test_dependabot_tracks_python_and_actions_dependencies() -> None:
+    path = ROOT / ".github" / "dependabot.yml"
+    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+
+    assert payload["version"] == 2
+    updates = payload["updates"]
+    assert {entry["package-ecosystem"] for entry in updates} == {
+        "github-actions",
+        "pip",
+    }
+    for entry in updates:
+        assert entry["directory"] == "/"
+        assert entry["schedule"]["interval"] == "weekly"
+        assert entry["groups"]

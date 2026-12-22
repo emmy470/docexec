@@ -236,6 +236,38 @@ def test_markdown_report_contains_failure_details() -> None:
     assert "mytool: error" in text
 
 
+def test_markdown_report_sizes_output_fences_around_backticks() -> None:
+    block = DocBlock(
+        file="README.md",
+        line=1,
+        lang="bash",
+        code="printf 'ok\\n'\n",
+        code_start_line=2,
+    )
+    report = Report(
+        items=[
+            ReportItem(
+                block=block,
+                result=BlockResult(
+                    file="README.md",
+                    line=1,
+                    status="fail",
+                    exit_code=1,
+                    duration_ms=2,
+                    stdout="before\n````text\nafter\n",
+                    failures=["expected exit code 0, got 1"],
+                ),
+            )
+        ],
+        duration_ms=2,
+    )
+
+    text = render_markdown(report)
+
+    assert "`````text\nstdout:\nbefore\n````text\nafter\n`````" in text
+    assert "\n```text\nstdout:" not in text
+
+
 def test_console_report_shows_non_passing_blocks() -> None:
     buffer = StringIO()
     console = Console(file=buffer, force_terminal=False, width=120)

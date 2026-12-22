@@ -50,6 +50,8 @@ invocation.
 - Paths and ignore patterns are relative to the repository root.
 - Absolute paths, `..` segments, and empty entries are rejected.
 - `paths` are resolved in order and duplicate files are removed.
+- A glob in `paths` that matches no files is rejected as a path error and
+  exits with code `2` instead of silently passing with zero blocks.
 - Directories are traversed for `.md`, `.mdx`, and `.rst` files.
 - `ignore` applies to both directory traversal and files passed explicitly.
 - Patterns use shell-style matching (`*`, `?`, `[]`, and `**`) against

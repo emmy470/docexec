@@ -7,6 +7,7 @@ from scripts.github_action import (
     COMMENT_MARKER,
     GitHubApiError,
     _comment_text,
+    _diagnostic_report,
     _summary_text,
     check_environment,
     run_action,
@@ -167,6 +168,13 @@ def test_action_summary_limit_is_byte_bounded_for_multibyte_text() -> None:
 
     assert len(text.encode("utf-8")) <= 900_000
     assert "report_path" in text
+
+
+def test_action_diagnostic_report_fences_embedded_backticks() -> None:
+    report = _diagnostic_report(2, "parser failed after ````text\n")
+
+    assert "`````text\nparser failed after ````text\n`````" in report
+    assert "\n```text\nparser failed" not in report
 
 
 def test_action_updates_an_existing_marker_comment(monkeypatch) -> None:

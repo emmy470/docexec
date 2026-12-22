@@ -57,7 +57,7 @@ tightening; in that case the change is called out in `CHANGELOG.md` and
 
 ## Version pins in examples
 
-Documentation examples pin the current release tag (`v1.0.0`). Pinning an exact
+Documentation examples pin the current release tag (`v1.0.1`). Pinning an exact
 release, OCI digest, or pre-commit `rev` is recommended for CI; floating tags
 such as `v1.0` and `latest` are conveniences, not immutable pins.
 

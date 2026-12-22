@@ -32,6 +32,11 @@ def test_glob_pattern() -> None:
     assert names(discover_documents([pattern], root=ROOT)) == ["docs/a.md"]
 
 
+def test_glob_pattern_without_matches_is_rejected() -> None:
+    with pytest.raises(ValueError, match="glob pattern matched no files"):
+        discover_documents(["docs/*.rst"], root=ROOT)
+
+
 def test_paths_are_deduplicated_in_order() -> None:
     assert names(discover_documents(["docs", "docs/a.md"], root=ROOT)) == [
         "docs/a.md",

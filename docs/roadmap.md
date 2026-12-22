@@ -4,10 +4,12 @@
 targets below are rolling goals, not calendar guarantees. A release is marked
 complete only after the checks in [Quality gates](#quality-gates) pass.
 
-Current release: **v1.0.0** (2026-12-18). The stable 1.0 contract freezes the
+Current release: **v1.0.1** (2026-12-22). The stable 1.0 contract freezes the
 configuration, report, CLI, and integration interfaces with an explicit
 compatibility policy, adds keyless provenance attestations and end-to-end
-release verification, and hardens the default command environment.
+release verification, and hardens the default command environment. The 1.0.1
+maintenance patch fixes unmatched glob handling and Markdown fence escaping
+without changing the frozen contract.
 
 ## Product principles
 
@@ -131,6 +133,16 @@ PowerShell, or `cmd.exe`; the shell is not bundled.
   attestation path alongside `SHA256SUMS` and `manifest.json`.
 - Added local GitLab template shell-contract tests as the documented substitute
   for a hosted GitLab pipeline; no real GitLab pipeline is claimed.
+
+### v1.0.1 — maintenance (released 2026-12-22)
+
+- Rejected unmatched glob patterns as path errors instead of silently passing
+  with zero discovered blocks.
+- Sized Markdown report and Action diagnostic code fences to the captured
+  output so embedded backticks cannot close a block early.
+- Shipped the PEP 561 `py.typed` marker and added weekly Dependabot updates for
+  Python and GitHub Actions dependencies.
+- Refreshed current release pins and maintenance documentation to `v1.0.1`.
 
 ### v1.1+ — maintenance and additive evolution
 
