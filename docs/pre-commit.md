@@ -11,7 +11,7 @@ Add the hook to `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/emmy470/docexec
-    rev: v1.0.1
+    rev: v1.0.2
     hooks:
       - id: docexec
 ```

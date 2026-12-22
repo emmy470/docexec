@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing annotated tag to publish (for example, v1.0.1)
+        description: Existing annotated tag to publish (for example, v1.0.2)
         required: true
         type: string
 

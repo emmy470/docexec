@@ -4,11 +4,12 @@
 targets below are rolling goals, not calendar guarantees. A release is marked
 complete only after the checks in [Quality gates](#quality-gates) pass.
 
-Current release: **v1.0.1** (2026-12-22). The stable 1.0 contract freezes the
+Current release: **v1.0.2** (2026-12-22). The stable 1.0 contract freezes the
 configuration, report, CLI, and integration interfaces with an explicit
 compatibility policy, adds keyless provenance attestations and end-to-end
 release verification, and hardens the default command environment. The 1.0.1
-maintenance patch fixes unmatched glob handling and Markdown fence escaping
+maintenance patch fixes unmatched glob handling and Markdown fence escaping;
+the 1.0.2 maintenance patch refreshes dependencies and GitHub Actions versions
 without changing the frozen contract.
 
 ## Product principles
@@ -143,6 +144,15 @@ PowerShell, or `cmd.exe`; the shell is not bundled.
 - Shipped the PEP 561 `py.typed` marker and added weekly Dependabot updates for
   Python and GitHub Actions dependencies.
 - Refreshed current release pins and maintenance documentation to `v1.0.1`.
+
+### v1.0.2 — maintenance (released 2026-12-22)
+
+- Refreshed Python dependency ranges for `markdown-it-py` and `rich` from the
+  weekly Dependabot group.
+- Updated GitHub Actions and Docker action majors across workflows and the
+  composite Action, and aligned the release-asset contract test with the new
+  provenance action major.
+- Refreshed current release pins and maintenance documentation to `v1.0.2`.
 
 ### v1.1+ — maintenance and additive evolution
 

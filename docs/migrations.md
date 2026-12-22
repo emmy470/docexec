@@ -1,5 +1,24 @@
 # Migration notes
 
+## From 1.0.1 to 1.0.2
+
+No configuration, annotation, report-schema, baseline-format, CLI-option, or
+exit-code changes are required. Version 1.0.2 is a dependency and continuous
+integration maintenance patch:
+
+- Python dependency ranges move to `markdown-it-py>=3,<5` and
+  `rich>=13,<16`.
+- Repository workflows and the composite Action move to the current GitHub
+  Actions and Docker action majors (`actions/checkout@v7`,
+  `actions/setup-python@v7`, `actions/upload-artifact@v7`,
+  `actions/download-artifact@v8`, `actions/attest-build-provenance@v4`,
+  `docker/setup-qemu-action@v4`, `docker/setup-buildx-action@v4`,
+  `docker/login-action@v4`, `docker/metadata-action@v6`, and
+  `docker/build-push-action@v7`).
+- Current repository pins move to `v1.0.2`; 1.0.x configuration, baselines,
+  and report data remain valid, and standalone artifacts remain unsigned with
+  keyless provenance attestations.
+
 ## From 1.0.0 to 1.0.1
 
 No configuration, annotation, report-schema, baseline-format, CLI-option, or

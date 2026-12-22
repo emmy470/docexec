@@ -203,7 +203,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v1.0.1
+      - uses: emmy470/docexec@v1.0.2
         with:
           paths: README.md,docs
           comment: true
@@ -295,6 +295,7 @@ The full roadmap, platform matrix, and release gates are in
 - v0.5: Explicit baselines, visible ignore policies, JSON schema v2, separate link checking, and extension boundaries
 - v1.0: Stable configuration/report schemas, 1.x compatibility guarantees, keyless provenance, and end-to-end release verification
 - v1.0.1: Unmatched glob errors, output-sized report fences, the PEP 561 typing marker, and Dependabot dependency maintenance
+- v1.0.2: Dependency and GitHub Actions version updates without changing the frozen 1.0 contract
 
 ## License, contribution, and docs
 

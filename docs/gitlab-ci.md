@@ -10,7 +10,7 @@ Pin the template and image to the same release:
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/emmy470/docexec/v1.0.1/templates/gitlab/docexec.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/emmy470/docexec/v1.0.2/templates/gitlab/docexec.gitlab-ci.yml
 ```
 
 If remote includes are disabled in your GitLab instance, copy the template

@@ -181,7 +181,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v1.0.1
+      - uses: emmy470/docexec@v1.0.2
         with:
           paths: README.md,docs
           comment: true
@@ -237,6 +237,7 @@ Action 以 Python 实现，不依赖 Bash 或 `gh`，自测覆盖 Linux、Window
 - v0.5：显式基线、可见 ignore 策略、JSON schema v2、独立链接检查与扩展边界
 - v1.0：稳定配置/报告 schema、1.x 兼容性承诺、keyless 来源证明与跨渠道发布验收
 - v1.0.1：未匹配 glob 报错、报告围栏按输出长度生成、PEP 561 类型标记与 Dependabot 依赖维护
+- v1.0.2：依赖升级与 GitHub Actions 版本更新，保持 1.0 冻结契约不变
 
 ## 许可、贡献与中文文档
 
