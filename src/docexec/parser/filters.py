@@ -143,6 +143,8 @@ def discover_documents_audited(
         if any(char in raw for char in "*?["):
             pattern = raw if Path(raw).is_absolute() else str(root / raw)
             matches = [Path(match) for match in glob.glob(pattern, recursive=True)]
+            if not matches:
+                raise ValueError(f"glob pattern matched no files: {raw}")
         else:
             candidate = Path(raw)
             if not candidate.is_absolute():

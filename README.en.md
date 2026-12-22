@@ -203,7 +203,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v1.0.0
+      - uses: emmy470/docexec@v1.0.1
         with:
           paths: README.md,docs
           comment: true
@@ -294,6 +294,7 @@ The full roadmap, platform matrix, and release gates are in
 - v0.4: GitLab CI, pre-commit, multi-architecture OCI image, and cross-platform Action hardening
 - v0.5: Explicit baselines, visible ignore policies, JSON schema v2, separate link checking, and extension boundaries
 - v1.0: Stable configuration/report schemas, 1.x compatibility guarantees, keyless provenance, and end-to-end release verification
+- v1.0.1: Unmatched glob errors, output-sized report fences, the PEP 561 typing marker, and Dependabot dependency maintenance
 
 ## License, contribution, and docs
 

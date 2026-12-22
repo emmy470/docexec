@@ -69,3 +69,7 @@ def test_readme_links_to_standalone_instructions() -> None:
     assert "SHA256SUMS" in chinese
     assert "SHA256SUMS" in english
     assert "unsigned" in english.lower()
+
+
+def test_typed_marker_is_shipped() -> None:
+    assert (ROOT / "src" / "docexec" / "py.typed").is_file()

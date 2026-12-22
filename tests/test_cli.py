@@ -197,6 +197,15 @@ def test_check_missing_path_exits_two(monkeypatch) -> None:
     assert "path does not exist" in result.output
 
 
+def test_check_unmatched_glob_exits_two(monkeypatch) -> None:
+    monkeypatch.chdir(CLI_ROOT)
+
+    result = runner.invoke(app, ["check", "docs/*.md"])
+
+    assert result.exit_code == 2
+    assert "glob pattern matched no files" in result.output
+
+
 def test_list_prints_blocks_and_directives(monkeypatch) -> None:
     monkeypatch.chdir(CLI_ROOT)
 

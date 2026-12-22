@@ -2,25 +2,18 @@
 
 from __future__ import annotations
 
-import re
-
 from docexec.models import Report, ReportItem
-from docexec.report import tail_lines
-
-
-def _fence(code: str) -> str:
-    longest = max((len(match) for match in re.findall(r"`+", code)), default=0)
-    return "`" * max(3, longest + 1)
+from docexec.report import fence_for, tail_lines
 
 
 def _render_failure(item: ReportItem) -> list[str]:
     result = item.result
-    fence = _fence(item.block.code)
+    code_fence = fence_for(item.block.code)
     lines = [
         f"### ❌ {result.file}:{result.line}",
-        f"{fence}{item.block.lang}",
+        f"{code_fence}{item.block.lang}",
         item.block.code.rstrip("\n"),
-        fence,
+        code_fence,
     ]
     for failure in result.failures:
         lines.append(f"- {failure}")
@@ -29,7 +22,8 @@ def _render_failure(item: ReportItem) -> list[str]:
     for label, output in (("stdout", result.stdout), ("stderr", result.stderr)):
         tail = tail_lines(output, 20)
         if tail:
-            lines.extend(["", f"```text\n{label}:\n{tail}\n```"])
+            output_fence = fence_for(tail)
+            lines.extend(["", f"{output_fence}text\n{label}:\n{tail}\n{output_fence}"])
     return lines
 
 

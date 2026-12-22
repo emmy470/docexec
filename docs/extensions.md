@@ -1,6 +1,6 @@
 # Extension boundaries
 
-Version 0.5 does not include a dynamic plugin loader. Core parsing, execution,
+Version 1.x does not include a dynamic plugin loader. Core parsing, execution,
 assertions, exit codes, and report summaries remain owned by `docexec`.
 
 ## Stable extension seams
