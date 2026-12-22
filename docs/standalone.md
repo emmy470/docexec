@@ -8,10 +8,10 @@ docexec does not require a separately installed Python interpreter.
 
 | Release target | Runner used for the build | Artifact |
 | --- | --- | --- |
-| Windows x86_64 | `windows-latest` | `docexec-v1.0.1-windows-x86_64.zip` |
-| Linux x86_64 | `ubuntu-latest` | `docexec-v1.0.1-linux-x86_64.tar.gz` |
-| macOS arm64 | `macos-15` | `docexec-v1.0.1-macos-arm64.tar.gz` |
-| macOS x86_64 | `macos-15-intel` | `docexec-v1.0.1-macos-x86_64.tar.gz` |
+| Windows x86_64 | `windows-latest` | `docexec-v1.0.2-windows-x86_64.zip` |
+| Linux x86_64 | `ubuntu-latest` | `docexec-v1.0.2-linux-x86_64.tar.gz` |
+| macOS arm64 | `macos-15` | `docexec-v1.0.2-macos-arm64.tar.gz` |
+| macOS x86_64 | `macos-15-intel` | `docexec-v1.0.2-macos-x86_64.tar.gz` |
 
 Every artifact is built on a native runner with the architecture named in its
 filename. The project does not publish cross-compiled artifacts as native
@@ -27,7 +27,7 @@ A GitHub Release contains:
 - the pure-Python wheel and source distribution.
 
 Each platform archive contains a top-level directory such as
-`docexec-v1.0.1-linux-x86_64/`, the `docexec` executable (`docexec.exe` on
+`docexec-v1.0.2-linux-x86_64/`, the `docexec` executable (`docexec.exe` on
 Windows), the PyInstaller `_internal/` directory, `BUILD-INFO.json`, and the
 MIT license.
 
@@ -72,7 +72,7 @@ attestation. With the GitHub CLI installed and authenticated, verify a
 downloaded asset against this repository:
 
 ```text
-gh attestation verify docexec-v1.0.1-windows-x86_64.zip --repo emmy470/docexec
+gh attestation verify docexec-v1.0.2-windows-x86_64.zip --repo emmy470/docexec
 ```
 
 The repository's `scripts/verify_release.py` performs the complete channel
@@ -83,7 +83,7 @@ SBOM attestations. It requires network access and a GitHub token for the
 attestation API:
 
 ```text
-python scripts/verify_release.py --version 1.0.1
+python scripts/verify_release.py --version 1.0.2
 ```
 
 ## Manifest
@@ -127,8 +127,8 @@ artifact is unsigned.
 Extract the `.tar.gz` file and run the executable:
 
 ```text
-tar -xzf docexec-v1.0.1-linux-x86_64.tar.gz
-./docexec-v1.0.1-linux-x86_64/docexec --version
+tar -xzf docexec-v1.0.2-linux-x86_64.tar.gz
+./docexec-v1.0.2-linux-x86_64/docexec --version
 ```
 
 The executable bit is preserved by the tar archive.
@@ -138,8 +138,8 @@ The executable bit is preserved by the tar archive.
 Extract the archive matching the machine architecture:
 
 ```text
-tar -xzf docexec-v1.0.1-macos-arm64.tar.gz
-./docexec-v1.0.1-macos-arm64/docexec --version
+tar -xzf docexec-v1.0.2-macos-arm64.tar.gz
+./docexec-v1.0.2-macos-arm64/docexec --version
 ```
 
 Use the `macos-x86_64` archive on Intel Macs. Gatekeeper may reject the

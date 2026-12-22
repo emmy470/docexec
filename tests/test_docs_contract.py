@@ -136,6 +136,7 @@ def test_configuration_and_report_contracts_are_documented() -> None:
     assert "code_start_line" in report
     assert "Compatibility policy" in report
     assert "python` blocks now run" in migration
+    assert "From 1.0.1 to 1.0.2" in migration
     assert "From 1.0.0 to 1.0.1" in migration
     assert "From 0.5.x to 1.0.0" in migration
     assert "From 0.5.0 to 0.5.1" in migration

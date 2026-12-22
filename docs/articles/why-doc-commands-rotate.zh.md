@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: emmy470/docexec@v1.0.1
+      - uses: emmy470/docexec@v1.0.2
         with:
           paths: README.md,docs
           comment: true

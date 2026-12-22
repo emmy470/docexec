@@ -4,6 +4,24 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-22
+
+### Changed
+
+- Refresh the GitHub Actions toolchain used by the release, publish,
+  container, standalone, smokes, docs-drift, and Action self-test workflows:
+  `actions/checkout` v7, `actions/setup-python` v7,
+  `actions/upload-artifact` v7, `actions/download-artifact` v8,
+  `actions/attest-build-provenance` v4, `docker/setup-qemu-action` v4,
+  `docker/setup-buildx-action` v4, `docker/login-action` v4,
+  `docker/metadata-action` v6, and `docker/build-push-action` v7.
+- Refresh Python dependency ranges from the Dependabot group:
+  `markdown-it-py>=3,<5` and `rich>=13,<16`.
+- Update the release-asset contract test to track the provenance action major
+  version and refresh current release references and maintenance documentation
+  to `v1.0.2`; frozen 1.x contracts and existing 1.0.x configuration,
+  baselines, and reports remain compatible.
+
 ## [1.0.1] - 2026-12-22
 
 ### Fixed
