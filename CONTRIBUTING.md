@@ -4,7 +4,8 @@ Thanks for taking the time to improve `docexec`.
 
 ## Development setup
 
-Use Python 3.11 or newer.
+Use Python 3.11 or newer. CI covers Python 3.11–3.14 on Linux, Windows, and
+macOS.
 
 ```powershell
 python -m venv .venv

@@ -4,6 +4,15 @@ All notable changes to `docexec` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Extend Linux, Windows, and macOS CI and native CLI smoke coverage to Python
+  3.13 and 3.14; package classifiers now advertise Python 3.11–3.14 while
+  `requires-python` remains `>=3.11`, and standalone programs and the OCI image
+  continue to build on Python 3.11.
+
 ## [1.0.2] - 2026-12-22
 
 ### Changed

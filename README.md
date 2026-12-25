@@ -27,7 +27,7 @@
 
 ## 安装
 
-需要 Python 3.11 或更新版本。[PyPI 项目](https://pypi.org/project/docexec/) · [pipx 安装说明](https://pipx.pypa.io/stable/installation/)
+需要 Python 3.11 或更新版本；CI 覆盖 Linux、Windows、macOS 上的 Python 3.11–3.14。[PyPI 项目](https://pypi.org/project/docexec/) · [pipx 安装说明](https://pipx.pypa.io/stable/installation/)
 
 ```shell
 pipx install docexec

@@ -1,4 +1,5 @@
 import re
+import tomllib
 from pathlib import Path
 
 import yaml
@@ -10,6 +11,8 @@ from docexec.parser import parse_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMAND_RE = re.compile(r"^\s*(?:\$\s*)?docexec\s+(?P<command>[A-Za-z][A-Za-z0-9_-]*)")
+SUPPORTED_PYTHON_VERSIONS = ["3.11", "3.12", "3.13", "3.14"]
+SUPPORTED_CI_OSES = ["ubuntu-latest", "windows-latest", "macos-latest"]
 
 
 def documented_commands(path: Path) -> set[str]:
@@ -100,6 +103,29 @@ def test_drift_and_platform_workflows_are_present() -> None:
     assert "docexec --help" in platform
     assert "macos-15-intel" in standalone
     assert "archive" in (ROOT / "scripts" / "build_standalone.py").read_text(encoding="utf-8")
+
+
+def test_python_support_matrix_is_locked() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert project["requires-python"] == ">=3.11"
+    classifiers = set(project["classifiers"])
+    for version in SUPPORTED_PYTHON_VERSIONS:
+        assert f"Programming Language :: Python :: {version}" in classifiers
+
+    ci = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    ci_matrix = ci["jobs"]["test"]["strategy"]["matrix"]
+    assert ci_matrix["os"] == SUPPORTED_CI_OSES
+    assert ci_matrix["python-version"] == SUPPORTED_PYTHON_VERSIONS
+
+    platform = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "platform-smoke.yml").read_text(encoding="utf-8")
+    )
+    smoke_matrix = platform["jobs"]["native-cli"]["strategy"]["matrix"]
+    assert smoke_matrix["os"] == SUPPORTED_CI_OSES
+    assert smoke_matrix["python-version"] == SUPPORTED_PYTHON_VERSIONS
+
+    for doc in ("README.md", "README.en.md", "CONTRIBUTING.md", "docs/roadmap.md"):
+        assert "3.11–3.14" in (ROOT / doc).read_text(encoding="utf-8"), doc
 
 
 def test_standalone_documentation_states_integrity_limits() -> None:
