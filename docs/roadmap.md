@@ -41,6 +41,9 @@ The PyPI wheel is pure Python and can be installed on any supported Python
 platform. That does not mean every OS execution path has been tested; see the
 platform matrix below.
 
+The wheel/CLI test matrix covers Python 3.11–3.14 on Linux, Windows, and macOS.
+Standalone programs and the OCI image continue to be built with Python 3.11.
+
 ## Platform matrix
 
 | Platform | Wheel/CLI | Standalone program | Evidence |
@@ -153,6 +156,17 @@ PowerShell, or `cmd.exe`; the shell is not bundled.
   composite Action, and aligned the release-asset contract test with the new
   provenance action major.
 - Refreshed current release pins and maintenance documentation to `v1.0.2`.
+
+### v1.1.0 — additive evolution (in progress)
+
+- Extend Linux, Windows, and macOS wheel/CLI evidence to Python 3.11–3.14
+  without raising the `requires-python >=3.11` floor or changing the frozen
+  1.x contracts.
+- Evaluate report and diagnostic consumers (Editor/LSP, SARIF, GitHub
+  annotations) and add only optional JSON fields when a concrete consumer
+  requires them, keeping `schema_version` 2.
+- Keep the local GitLab template shell-contract tests until a hosted GitLab
+  runner is available for a real pipeline.
 
 ### v1.1+ — maintenance and additive evolution
 

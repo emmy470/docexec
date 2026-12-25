@@ -27,7 +27,9 @@ The demo uses synthetic projects: a flag changes from `--help` to `--hlep`, CI p
 
 ## Install
 
-Requires Python 3.11 or newer. See the [PyPI project](https://pypi.org/project/docexec/) and the [pipx installation guide](https://pipx.pypa.io/stable/installation/).
+Requires Python 3.11 or newer. CI covers Python 3.11–3.14 on Linux, Windows,
+and macOS. See the [PyPI project](https://pypi.org/project/docexec/) and the
+[pipx installation guide](https://pipx.pypa.io/stable/installation/).
 
 ```shell
 pipx install docexec
